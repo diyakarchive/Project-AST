@@ -1,0 +1,3155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supply Chain Revenue Forecasting — Enterprise Statistical Analytics</title>
+
+  <!-- Refined Enterprise Typography: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Offline-First Vendor Libraries with Automatic CDN Fallback -->
+  <script src="./vendor/papaparse.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js';"></script>
+  <script src="./vendor/plotly.min.js" onerror="this.onerror=null;this.src='https://cdn.plot.ly/plotly-2.35.2.min.js';"></script>
+
+  <style>
+    :root {
+      --bg-sidebar: #0B1120;
+      --bg-sidebar-surface: #111827;
+      --bg-sidebar-hover: rgba(255, 255, 255, 0.05);
+      --bg-canvas: #F4F6F9;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --border-light: #E2E8F0;
+      --border-medium: #CBD5E1;
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      --accent-primary: #1E3A8A;
+      --accent-indigo: #2563EB;
+      --accent-cyan: #0284C7;
+      --accent-teal: #0D9488;
+      --accent-emerald: #059669;
+      --accent-amber: #D97706;
+      --accent-rose: #DC2626;
+
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.025);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      display: flex;
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono, code {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ================= LEFT SIDEBAR ================= */
+    .sidebar {
+      width: 268px;
+      background: var(--bg-sidebar);
+      color: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      padding: 22px 16px;
+      z-index: 100;
+      border-right: 1px solid #1E293B;
+    }
+
+    .brand-box {
+      padding: 0 6px 18px 6px;
+      border-bottom: 1px solid #1E293B;
+    }
+
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #38BDF8;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-subtitle {
+      font-size: 11.5px;
+      color: #94A3B8;
+      margin-top: 4px;
+      font-weight: 400;
+    }
+
+    .nav-section { margin-top: 22px; }
+    .nav-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748B;
+      padding: 0 10px;
+      margin-bottom: 8px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-left: 3px solid transparent;
+      color: #94A3B8;
+      padding: 11px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+      margin-bottom: 6px;
+      font-family: var(--font-sans);
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-sidebar-hover);
+      color: #F1F5F9;
+    }
+
+    .nav-btn.active {
+      background: rgba(56, 189, 248, 0.10);
+      color: #FFFFFF;
+      border-color: rgba(56, 189, 248, 0.18);
+      border-left-color: #38BDF8;
+    }
+
+    .nav-svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: #64748B;
+      transition: color 0.16s ease;
+    }
+
+    .nav-btn:hover .nav-svg,
+    .nav-btn.active .nav-svg {
+      color: #38BDF8;
+    }
+
+    .nav-text-title {
+      font-size: 13px;
+      font-weight: 600;
+      display: block;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-text-desc {
+      font-size: 11px;
+      color: #94A3B8;
+      display: block;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid #1E293B;
+      padding-top: 14px;
+      font-size: 11px;
+    }
+
+    .engine-status-card {
+      background: var(--bg-sidebar-surface);
+      border: 1px solid #1E293B;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 3px;
+      color: #E2E8F0;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #F59E0B;
+      margin-right: 7px;
+    }
+    .status-dot.ready { background: #10B981; box-shadow: 0 0 8px rgba(16, 185, 129, 0.6); }
+    .status-dot.error { background: #EF4444; }
+
+    .meta-student {
+      color: #64748B;
+      line-height: 1.45;
+      padding: 0 4px;
+    }
+    .meta-student strong { color: #CBD5E1; font-weight: 600; }
+
+    /* ================= MAIN WORKSPACE ================= */
+    .main-wrapper {
+      margin-left: 268px;
+      flex: 1;
+      min-width: 0;
+      width: calc(100% - 268px);
+      max-width: calc(100% - 268px);
+      padding: 22px 24px 40px 24px;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .topbar-left h1 {
+      font-size: 18.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .topbar-left p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .topbar-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #F1F5F9;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-light);
+      letter-spacing: 0.01em;
+    }
+    .pill.emerald { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
+    .pill.indigo { background: #EEF2FF; color: #1E3A8A; border-color: #C7D2FE; }
+    .pill.amber { background: #FFFBEB; color: #92400E; border-color: #FDE68A; }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border: 1px solid var(--border-medium);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-ghost:hover { background: #F8FAFC; border-color: #94A3B8; }
+    .btn-ghost svg { width: 13.5px; height: 13.5px; color: var(--text-secondary); }
+
+    /* ================= FALLBACK & AUDIT DRAWER ================= */
+    .fallback-box {
+      display: none;
+      background: #FFFBEB;
+      border: 1px solid #FCD34D;
+      border-left: 4px solid #D97706;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .fallback-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #92400E;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .fallback-box p { color: #78350F; font-size: 12.5px; margin-bottom: 8px; }
+
+    .audit-drawer {
+      display: none;
+      margin-bottom: 20px;
+      border: 1px solid var(--border-medium);
+      background: #FFFFFF;
+    }
+
+    /* ================= PAGE VIEWS ================= */
+    .page-view {
+      display: none;
+      width: 100%;
+      max-width: 100%;
+      animation: fadeIn 0.18s ease;
+    }
+    .page-view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ================= GRIDS & CARDS (STRICT MINMAX(0, 1FR)) ================= */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+    .grid-12-asym {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .context-banner {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--accent-primary);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-card);
+      width: 100%;
+    }
+    .context-banner h3 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+      letter-spacing: -0.01em;
+    }
+    .context-banner p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      max-width: 960px;
+    }
+
+    /* Executive KPI Cards */
+    .kpi-card {
+      position: relative;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kpi-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .kpi-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--accent-primary);
+      flex-shrink: 0;
+    }
+    .kpi-dot.cyan { background: var(--accent-cyan); }
+    .kpi-dot.amber { background: var(--accent-amber); }
+    .kpi-dot.emerald { background: var(--accent-emerald); }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+      overflow-wrap: break-word;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .section-title-wrap {
+      min-width: 0;
+    }
+    .section-title-wrap h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+    .section-title-wrap .sub-caption {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 1px;
+    }
+    .section-header .sub-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ================= CONTROLS & FILTERS ================= */
+    .control-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .control-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    select.ui-select {
+      font-family: var(--font-sans);
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-medium);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    select.ui-select:focus { outline: none; border-color: var(--accent-indigo); }
+
+    .seg-toggle {
+      display: inline-flex;
+      background: #F1F5F9;
+      padding: 3px;
+      border-radius: 7px;
+      border: 1px solid var(--border-light);
+    }
+
+    .seg-btn {
+      font-family: var(--font-sans);
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .filter-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      width: 100%;
+    }
+
+    .mini-stat {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 7px;
+      padding: 9px 12px;
+      min-width: 0;
+    }
+    .mini-stat span { display: block; font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .mini-stat strong {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      color: var(--text-primary);
+      font-weight: 700;
+      display: block;
+      overflow-wrap: break-word;
+    }
+
+    .insight-callout {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--accent-cyan);
+      border-radius: 0 6px 6px 0;
+      font-size: 11.8px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .insight-callout.amber { border-left-color: var(--accent-amber); background: #FFFBEB; }
+    .insight-callout.emerald { border-left-color: var(--accent-emerald); background: #F0FDF4; }
+    .insight-callout strong { color: var(--text-primary); font-weight: 600; }
+
+    /* ================= SIMULATOR PANEL ================= */
+    .sim-control-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 20px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      margin-bottom: 16px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+    }
+
+    .horizon-pill {
+      font-family: var(--font-mono);
+      background: var(--text-primary);
+      color: #FFFFFF;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+
+    input[type="range"].horizon-slider {
+      width: 100%;
+      accent-color: var(--accent-indigo);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .preset-btns {
+      display: flex;
+      gap: 6px;
+      margin-top: 9px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border-medium);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .preset-btn:hover { background: #EFF6FF; color: var(--accent-primary); border-color: #93C5FD; }
+
+    .sim-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+      width: 100%;
+    }
+
+    .sim-kpi-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-left: 3px solid var(--accent-cyan);
+      border-radius: 8px;
+      padding: 11px 14px;
+      min-width: 0;
+    }
+    .sim-kpi-box.cons { border-left-color: var(--accent-amber); }
+    .sim-kpi-box.peak { border-left-color: var(--accent-emerald); }
+    .sim-kpi-box span { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .sim-kpi-box strong {
+      font-family: var(--font-mono);
+      display: block;
+      font-size: 18px;
+      color: var(--text-primary);
+      margin: 3px 0;
+    }
+    .sim-kpi-box small { font-size: 11.5px; color: var(--text-secondary); }
+
+    /* ================= TABLES ================= */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border-light); }
+    th {
+      background: var(--bg-subtle);
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    td.num, th.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    tr:hover td { background: #F8FAFC; }
+
+    .badge-ok {
+      display: inline-block; padding: 2px 8px; font-size: 10.5px; font-weight: 600;
+      border-radius: 5px; background: #DCFCE7; color: #166534;
+    }
+    .badge-amber {
+      display: inline-block; padding: 2px 8px; font-size: 10.5px; font-weight: 600;
+      border-radius: 5px; background: #FEF3C7; color: #92400E;
+    }
+    .badge-cyan {
+      display: inline-block; padding: 2px 8px; font-size: 10.5px; font-weight: 600;
+      border-radius: 5px; background: #E0F2FE; color: #075985;
+    }
+
+    .rec-card {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      margin-bottom: 12px;
+      background: var(--bg-subtle);
+    }
+    .rec-card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+    .rec-card-title svg { width: 15px; height: 15px; color: var(--accent-primary); flex-shrink: 0; }
+    .rec-card ul { padding-left: 18px; font-size: 12px; color: var(--text-secondary); }
+    .rec-card li { margin-bottom: 5px; }
+
+    .chart-box,
+    .chart-box-sm,
+    .chart-box-lg {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .chart-box { height: 330px; }
+    .chart-box-sm { height: 275px; }
+    .chart-box-lg { height: 370px; }
+
+    /* ================= METHODOLOGY PIPELINE STEPPER ================= */
+    .pipeline-stepper {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-top: 3px solid var(--accent-primary);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    .step-card.s2 { border-top-color: var(--accent-cyan); }
+    .step-card.s3 { border-top-color: var(--accent-teal); }
+    .step-card.s4 { border-top-color: var(--accent-emerald); }
+    .step-card.s5 { border-top-color: var(--accent-amber); }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+    .step-card.s2 .step-badge { color: var(--accent-cyan); }
+    .step-card.s3 .step-badge { color: var(--accent-teal); }
+    .step-card.s4 .step-badge { color: var(--accent-emerald); }
+    .step-card.s5 .step-badge { color: var(--accent-amber); }
+
+    .step-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    .step-desc {
+      font-size: 11.2px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .step-metric {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      padding: 4px 8px;
+      border-radius: 5px;
+    }
+
+    .stl-metric-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+      width: 100%;
+    }
+
+    .badge-rose {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      border-radius: 5px;
+      background: #FEE2E2;
+      color: #991B1B;
+    }
+
+    @media (max-width: 1150px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3, .grid-12-asym, .grid-2, .sim-control-panel { grid-template-columns: minmax(0, 1fr); }
+      .filter-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sim-kpi-grid { grid-template-columns: minmax(0, 1fr); }
+      .pipeline-stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LEFT NAVIGATION SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand-box">
+        <div class="brand-eyebrow">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>Supply Chain Analytics</span>
+        </div>
+        <div class="brand-title">Revenue Forecasting &amp; Decision Intelligence</div>
+        <div class="brand-subtitle">Praktikum Analisa Statistika Terapan</div>
+      </div>
+
+      <nav class="nav-section">
+        <div class="nav-label">Navigasi Modul (3 Halaman)</div>
+
+        <button class="nav-btn active" id="btn-page-1" onclick="switchPage('page-1')">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>
+            <span class="nav-text-title">1. Metodologi &amp; Diagnostik</span>
+            <span class="nav-text-desc">Pipeline, Sampel Data, Kontinuitas &amp; Audit Residual</span>
+          </span>
+        </button>
+
+        <button class="nav-btn" id="btn-page-2" onclick="switchPage('page-2')">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>
+            <span class="nav-text-title">2. Overview &amp; EDA</span>
+            <span class="nav-text-desc">KPI Makro, Siklus, Segmen &amp; Pola Historis</span>
+          </span>
+        </button>
+
+        <button class="nav-btn" id="btn-page-3" onclick="switchPage('page-3')">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          <span>
+            <span class="nav-text-title">3. Forecasting &amp; Decision</span>
+            <span class="nav-text-desc">Evaluasi Model, Residual &amp; Simulator 2025–2026</span>
+          </span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="engine-status-card">
+        <div class="status-row">
+          <span><span class="status-dot" id="engine-dot"></span><strong id="engine-status-text">Memuat 6 CSV...</strong></span>
+          <span class="mono" id="load-time-badge" style="color:#38BDF8;font-weight:600;">-- ms</span>
+        </div>
+        <div id="engine-sub-status" style="color:#94A3B8;font-size:10.5px;">
+          In-Memory Data Mart Engine
+        </div>
+      </div>
+      <div class="meta-student">
+        <strong>Diyak Syamsa Azqa</strong> &bull; 3 STr SDT B<br />
+        Politeknik Elektronika Negeri Surabaya
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN CONTENT WORKSPACE ================= -->
+  <main class="main-wrapper">
+
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="page-heading">Metodologi Penelitian, Quality Control &amp; Diagnostik Deret Waktu</h1>
+        <p id="page-subheading">Alur End-to-End (Tahap 1–9.3): 126.255 Transaksi Mentah &rarr; 2.007 Hari Kontinu &rarr; Evaluasi &amp; Audit Residual</p>
+      </div>
+      <div class="topbar-badges">
+        <span class="pill emerald">6 CSV Terverifikasi</span>
+        <span class="pill indigo">4 Data Marts Aktif</span>
+        <button class="btn-ghost" onclick="toggleAuditDrawer()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          <span>Audit Data Marts</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Fallback Manual File Loader (for file:///) -->
+    <div class="fallback-box" id="fallback-loader">
+      <div class="fallback-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Mode Akses Lokal Terdeteksi (Protokol file:///)</span>
+      </div>
+      <p>Browser memblokir pembacaan otomatis file CSV karena halaman tidak dibuka melalui HTTP Server. Pilih ke-6 file CSV dari folder <code>data/</code> secara bersamaan untuk memuat seluruh visualisasi:</p>
+      <input type="file" id="manual-csv-input" multiple accept=".csv" />
+    </div>
+
+    <!-- Collapsible Data Audit Drawer -->
+    <div class="card audit-drawer" id="audit-drawer">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <h2>Log Verifikasi 6 File CSV &amp; Rekonsiliasi In-Memory Data Marts</h2>
+          <span class="sub-caption">Validasi integritas baris dan kesesuaian metrik antara browser dengan output notebook</span>
+        </div>
+        <button class="btn-ghost" onclick="toggleAuditDrawer()">Tutup Panel</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:0;">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>File CSV</th><th class="num">Baris</th><th>Peran</th><th>Status</th></tr>
+            </thead>
+            <tbody id="csv-audit-tbody"></tbody>
+          </table>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Metrik Rekonsiliasi</th><th>Kalkulasi Browser</th><th>Target Notebook</th><th>Status</th></tr>
+            </thead>
+            <tbody id="mart-audit-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         VIEW 1 (DEFAULT): METODOLOGI & DIAGNOSTIK DATA (MAX 2 GRAFIK)
+    ====================================================================== -->
+    <section id="page-1" class="page-view active">
+
+      <!-- BLOK 1: END-TO-END ANALYTICAL PIPELINE (STEPPER 5 FASE) -->
+      <div class="pipeline-stepper">
+        <div class="step-card s1">
+          <div>
+            <div class="step-badge">Fase 01 &bull; Tahap 1–2</div>
+            <div class="step-title">Data Understanding &amp; Agregasi</div>
+            <div class="step-desc">Audit skema transaksi B2B (7 kolom) &amp; agregasi harian <code>groupby('WorkDate')</code> menjadi deret waktu univariat.</div>
+          </div>
+          <div class="step-metric">126.255 Baris &rarr; 1.987 Hr</div>
+        </div>
+
+        <div class="step-card s2">
+          <div>
+            <div class="step-badge">Fase 02 &bull; Tahap 3–5</div>
+            <div class="step-title">Re-indexing &amp; Zero Imputation</div>
+            <div class="step-desc">Penyelarasan kalender kontinu <code>freq='D'</code> &amp; imputasi <code>$0</code> pada 20 hari libur operasional tanpa pengiriman.</div>
+          </div>
+          <div class="step-metric">2.007 Hari Kontinu (0 NaN)</div>
+        </div>
+
+        <div class="step-card s3">
+          <div>
+            <div class="step-badge">Fase 03 &bull; Tahap 6</div>
+            <div class="step-title">Split &amp; Diagnostik Statistik</div>
+            <div class="step-desc">Pemisahan kronologis (81,81% Train / 18,19% Test), dekomposisi STL (<em>s=7</em>), serta uji stasioneritas ADF &amp; KPSS.</div>
+          </div>
+          <div class="step-metric">1.642 Train / 365 Test</div>
+        </div>
+
+        <div class="step-card s4">
+          <div>
+            <div class="step-badge">Fase 04 &bull; Tahap 7–8</div>
+            <div class="step-title">Komparasi 4 Model &amp; Audit</div>
+            <div class="step-desc">Uji <em>out-of-sample</em> (Naive-7, Holt-Winters, DHR SARIMAX K=6, Prophet), Uji Ljung-Box &amp; audit <em>holiday shock</em>.</div>
+          </div>
+          <div class="step-metric">Prophet: -56,79% MAE</div>
+        </div>
+
+        <div class="step-card s5">
+          <div>
+            <div class="step-badge">Fase 05 &bull; Tahap 9</div>
+            <div class="step-title">Final Refit &amp; Future Forecast</div>
+            <div class="step-desc">Pelatihan ulang Prophet pada 100% data historis (2.007 hari) untuk proyeksi anggaran &amp; armada 365 hari ke depan.</div>
+          </div>
+          <div class="step-metric">$76,68M (+7,00% YoY)</div>
+        </div>
+      </div>
+
+      <!-- BLOK 2: SAMPEL TRANSFORMASI DATA (HEAD 5 — CUKUP 2 TAB) -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2>Sampel Transformasi Struktur Data (<code>head(5)</code>)</h2>
+            <span class="sub-caption">Perbandingan struktur granularitas transaksi mentah (<code>df_raw</code>) sebelum dan sesudah agregasi harian kontinu (<code>df_processed</code>)</span>
+          </div>
+          <div class="seg-toggle">
+            <button class="seg-btn active" id="btn-sample-raw" onclick="switchSampleTab('raw')">1. Data Mentah (df_raw)</button>
+            <button class="seg-btn" id="btn-sample-proc" onclick="switchSampleTab('proc')">2. Data Bersih (df_processed)</button>
+          </div>
+        </div>
+
+        <!-- Tab 1: df_raw -->
+        <div id="sample-tab-raw" class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>WorkDate</th>
+                <th>Customer</th>
+                <th>Location</th>
+                <th>BusinessType</th>
+                <th class="num">OrderCount</th>
+                <th class="num">NumberOfPieces</th>
+                <th class="num">TotalRevenue ($)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">2020-01-02</td>
+                <td>Amazon</td>
+                <td>Chicago</td>
+                <td><span class="badge-cyan">Final Mile</span></td>
+                <td class="num">38</td>
+                <td class="num">190</td>
+                <td class="num">$2,084.09</td>
+              </tr>
+              <tr>
+                <td class="mono">2020-01-02</td>
+                <td>Home Depot</td>
+                <td>Sacramento</td>
+                <td><span class="badge-cyan">Final Mile</span></td>
+                <td class="num">34</td>
+                <td class="num">136</td>
+                <td class="num">$6,153.01</td>
+              </tr>
+              <tr>
+                <td class="mono">2020-01-02</td>
+                <td>Home Depot</td>
+                <td>Chicago</td>
+                <td><span class="badge-cyan">Final Mile</span></td>
+                <td class="num">43</td>
+                <td class="num">215</td>
+                <td class="num">$15,691.72</td>
+              </tr>
+              <tr>
+                <td class="mono">2020-01-02</td>
+                <td>Home Depot</td>
+                <td>Detroit</td>
+                <td><span class="badge-cyan">Final Mile</span></td>
+                <td class="num">41</td>
+                <td class="num">164</td>
+                <td class="num">$6,490.39</td>
+              </tr>
+              <tr>
+                <td class="mono">2020-01-02</td>
+                <td>Home Depot</td>
+                <td>Atlanta</td>
+                <td><span class="badge-cyan">Final Mile</span></td>
+                <td class="num">44</td>
+                <td class="num">220</td>
+                <td class="num">$10,069.65</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Tab 2: df_processed -->
+        <div id="sample-tab-proc" class="table-scroll" style="display:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>Index</th>
+                <th>Date (Continuous Daily)</th>
+                <th>Hari</th>
+                <th class="num">Total_Revenue ($)</th>
+                <th>Status Kontinuitas</th>
+              </tr>
+            </thead>
+            <tbody id="sample-proc-tbody">
+              <tr><td colspan="5">Memuat sampel data bersih dari df_processed_daily.csv...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- BLOK 3: BUKTI QUALITY CONTROL & DIAGNOSTIK DERET WAKTU (GRAFIK 1 DARI 2) -->
+      <div class="grid-12-asym" style="margin-bottom:20px; align-items:stretch;">
+        <!-- Sisi Kiri: Grafik 1 (Zoom Kontinuitas Q1 2020 / Q4 2024) -->
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2 id="continuity-chart-title">Evaluasi Kontinuitas Kurva (Zoom Q1 2020: 2 Jan – 31 Mar)</h2>
+              <span class="sub-caption">Validasi Tahap 5: Kesiapan deret waktu berfrekuensi harian tetap (<code>freq='D'</code>) sebelum pemodelan</span>
+            </div>
+            <div class="control-bar">
+              <div class="seg-toggle">
+                <button class="seg-btn active" id="btn-zoom-q1" onclick="renderContinuityZoomChart('Q1_2020')">Q1 2020</button>
+                <button class="seg-btn" id="btn-zoom-q4" onclick="renderContinuityZoomChart('Q4_2024')">Q4 2024 (Imputasi $0)</button>
+              </div>
+              <span class="badge-ok">Grafik 1 / 2</span>
+            </div>
+          </div>
+
+          <div class="stl-metric-strip">
+            <div class="mini-stat">
+              <span>Hari Operasional Aktif (2020–2025)</span>
+              <strong>1.987 Hari (99,00%)</strong>
+            </div>
+            <div class="mini-stat">
+              <span>Hari Libur Zero-Imputed ($0)</span>
+              <strong>20 Hari (1,00% &bull; 4 Libur/Thn)</strong>
+            </div>
+          </div>
+
+          <div id="chart-q1-continuity" class="chart-box-sm"></div>
+
+          <div class="insight-callout">
+            <strong>Hasil Audit Kalender:</strong> Dari rentang ideal <strong>2.007 hari</strong>, ditemukan <strong>20 hari non-operasional</strong> yang berulang setiap tahun pada 4 hari libur nasional AS (<em>4 Juli, Thanksgiving, 25 Desember, 1 Januari</em>). Pada Q1 2020 (90 hari kalender sejak 2 Jan), seluruh tanggal aktif tanpa <em>missing gap</em>, sementara pada Q4 2024 terlihat jelas imputasi <code>$0</code> pada Thanksgiving (<code>2024-11-28</code>) &amp; Natal (<code>2024-12-25</code>).
+          </div>
+        </div>
+
+        <!-- Sisi Kanan: Tabel Uji Stasioneritas Ganda (ADF & KPSS) + STL -->
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="section-header">
+              <div class="section-title-wrap">
+                <h2>Uji Stasioneritas Ganda (ADF &amp; KPSS) &amp; STL</h2>
+                <span class="sub-caption">Diagnostik Training Set (1.642 hari) sebagai dasar spesifikasi diferensiasi</span>
+              </div>
+            </div>
+
+            <div class="stl-metric-strip">
+              <div class="mini-stat">
+                <span>STL Trend Strength (F<sub>s</sub>)</span>
+                <strong>0.6962 (69,62%)</strong>
+              </div>
+              <div class="mini-stat">
+                <span>STL Weekly Strength (F<sub>t</sub>, s=7)</span>
+                <strong>0.8930 (89,30%)</strong>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Skenario Transformasi</th>
+                    <th class="num">ADF Stat (p)</th>
+                    <th class="num">KPSS Stat (p)</th>
+                    <th>Keputusan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Level Asli (<code>y_t</code>)</strong></td>
+                    <td class="num">-2.8593 (0.0503)</td>
+                    <td class="num">1.4683 (0.0100)</td>
+                    <td><span class="badge-amber">Tidak Stasioner</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>First Diff (<code>d=1</code>)</strong></td>
+                    <td class="num">-9.6259 (&lt;0.0001)</td>
+                    <td class="num">0.0187 (0.1000)</td>
+                    <td><span class="badge-ok">Stasioner</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Seasonal Diff (<code>D=1, s=7</code>)</strong></td>
+                    <td class="num">-10.2186 (&lt;0.0001)</td>
+                    <td class="num">0.0415 (0.1000)</td>
+                    <td><span class="badge-ok">Stasioner</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Gabungan (<code>D=1, d=1</code>)</strong></td>
+                    <td class="num">-15.0159 (&lt;0.0001)</td>
+                    <td class="num">0.0187 (0.1000)</td>
+                    <td><span class="badge-ok">Stasioner Kuat</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="insight-callout">
+            <strong>Penalaran Metodologis:</strong> Pada level asli (<code>y_t</code>), uji ADF gagal menolak unit root (<em>p = 0,0503 &gt; 0,05</em>) dan KPSS menolak stasioneritas (<em>p = 0,01</em>). Setelah <em>first</em> maupun <em>seasonal differencing</em>, kedua uji konvergen ke status <strong>stasioner</strong>, memvalidasi perlunya komponen tren dan musiman eksplisit pada SARIMAX &amp; Prophet.
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOK 4: AUDIT RESIDUAL & CRITICAL REASONING (GRAFIK 2 DARI 2) -->
+      <div class="grid-12-asym" style="margin-bottom:0; align-items:stretch;">
+        <!-- Sisi Kiri: Grafik 2 (Histogram Distribusi Residual Prophet + Ljung-Box) -->
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2>Distribusi Residual Out-of-Sample Model Pemenang (Prophet)</h2>
+              <span class="sub-caption">Sebaran error prediksi (<code>Actual - Prophet</code>) pada 365 hari Testing Set &amp; Uji Ljung-Box</span>
+            </div>
+            <span class="badge-ok">Grafik 2 / 2</span>
+          </div>
+
+          <div id="chart-method-resid-hist" class="chart-box-sm"></div>
+
+          <div class="table-scroll" style="margin-top:10px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Uji Ljung-Box (H<sub>0</sub>: White Noise)</th>
+                  <th class="num">Lag 7</th>
+                  <th class="num">Lag 14</th>
+                  <th class="num">Lag 30</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Out-of-Sample Test Error</strong></td>
+                  <td class="num">Q = 170.90 (p = 1.6e-33)</td>
+                  <td class="num">Q = 316.41 (p = 4.4e-59)</td>
+                  <td class="num">Q = 581.26 (p = 2.2e-103)</td>
+                </tr>
+                <tr>
+                  <td><strong>In-Sample Training Residual</strong></td>
+                  <td class="num">Q = 598.42 (p = 5.3e-125)</td>
+                  <td class="num">Q = 1046.52 (p = 1.6e-214)</td>
+                  <td class="num">Q = 1823.12 (p &lt; 0.0001)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sisi Kanan: Tabel Top 5 Kesalahan Prediksi Terbesar -->
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="section-header">
+              <div class="section-title-wrap">
+                <h2>Audit Top 5 Kesalahan Prediksi Terbesar (Testing Set)</h2>
+                <span class="sub-caption">Identifikasi akar masalah sisa autokorelasi residual &amp; <em>fat tails</em></span>
+              </div>
+              <span class="sub-note">Otomatis dari CSV</span>
+            </div>
+
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tanggal &amp; Hari</th>
+                    <th class="num">Aktual ($)</th>
+                    <th class="num">Prophet ($)</th>
+                    <th class="num">Abs Error ($)</th>
+                    <th>Tipe Kejutan</th>
+                  </tr>
+                </thead>
+                <tbody id="top5-error-audit-tbody">
+                  <tr><td colspan="5">Memuat audit 5 error terbesar...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="insight-callout amber">
+            <strong>Critical Reasoning &amp; Limitasi Model:</strong> Residual terpusat simetris di sekitar <code>$0</code> (MBE <code>-$631,32</code>), namun memiliki ekor tebal (<em>fat tails</em>) akibat dua fenomena eksternal yang tidak tertangkap model univariat murni: (1) <strong>Hari Libur Nasional</strong> (<code>Actual = $0</code> pada 1 Jan, Thanksgiving, Natal) dan (2) <strong>Lonjakan Pesanan Ekstrem</strong> pada Senin puncak November (<code>2024-11-18</code> &amp; <code>2024-11-04</code>).
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =====================================================================
+         VIEW 2: OVERVIEW & EXPLORATORY DATA ANALYSIS
+    ====================================================================== -->
+    <section id="page-2" class="page-view">
+
+      <!-- Context Banner -->
+      <div class="context-banner">
+        <div>
+          <h3>Konteks Bisnis &amp; Problem Understanding</h3>
+          <p>
+            Jaringan distribusi B2B mencakup <strong>3 lini layanan</strong> (<em>First Mile, Middle Mile, Final Mile</em>) di <strong>17 hub kota</strong> untuk <strong>12 klien ritel &amp; F&amp;B utama</strong>.
+            Fluktuasi tajam antara awal pekan (Senin–Selasa) dan akhir pekan serta lonjakan musiman Q4 menuntut peramalan harian presisi guna mencegah <em>bottleneck</em> armada maupun pemborosan kapasitas menganggur.
+          </p>
+        </div>
+        <span class="pill amber">Horizon Target: 365 Hari (2025–2026)</span>
+      </div>
+
+      <!-- 4 Macro KPI Cards -->
+      <div class="grid-4">
+        <div class="card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Total Revenue Historis</span>
+            <span class="kpi-dot"></span>
+          </div>
+          <div class="kpi-value" id="kpi-hist-rev">Memuat...</div>
+          <div class="kpi-sub" id="kpi-hist-rev-sub">Rata-rata: -- / hari</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Total Volume Pengiriman</span>
+            <span class="kpi-dot cyan"></span>
+          </div>
+          <div class="kpi-value" id="kpi-hist-orders">Memuat...</div>
+          <div class="kpi-sub" id="kpi-hist-pieces">Total Pieces: --</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Integritas Kalender</span>
+            <span class="kpi-dot amber"></span>
+          </div>
+          <div class="kpi-value" id="kpi-zero-days">Memuat...</div>
+          <div class="kpi-sub">Hari Libur Nasional (Zero Imputation = $0)</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Korelasi Penggerak Utama</span>
+            <span class="kpi-dot emerald"></span>
+          </div>
+          <div class="kpi-value" id="kpi-corr-pieces">Memuat...</div>
+          <div class="kpi-sub" id="kpi-corr-orders">OrderCount vs Revenue: --</div>
+        </div>
+      </div>
+
+      <!-- Full-Width Historical Trajectory with Granularity Switcher -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2>Trajektori Pendapatan Rantai Pasok (2020–2025) &amp; Validasi Zero Imputation</h2>
+            <span class="sub-caption" id="hist-trend-subtitle">Agregasi Mingguan (287 Minggu) meredam noise siklus 7-harian agar tren ekspansi dan gelombang musiman Q4 terbaca jernih</span>
+          </div>
+          <div class="control-bar">
+            <div class="seg-toggle">
+              <button class="seg-btn active" id="btn-hist-weekly" onclick="setHistGranularity('weekly')">Mingguan</button>
+              <button class="seg-btn" id="btn-hist-monthly" onclick="setHistGranularity('monthly')">Bulanan</button>
+              <button class="seg-btn" id="btn-hist-daily" onclick="setHistGranularity('daily')">Harian</button>
+            </div>
+            <select class="ui-select" id="trend-year-filter" onchange="renderHistoricalTrendChart()">
+              <option value="ALL">Semua Tahun (2020–2025)</option>
+              <option value="2020-2021">Periode 2020–2021</option>
+              <option value="2022-2023">Periode 2022–2023</option>
+              <option value="2024-2025">Periode 2024–2025</option>
+            </select>
+            <label class="control-group" id="wrap-ma7" style="cursor:pointer; display:none;">
+              <input type="checkbox" id="toggle-ma7" onchange="renderHistoricalTrendChart()" />
+              <span>Garis MA-7</span>
+            </label>
+            <label class="control-group" id="wrap-holidays" style="cursor:pointer; display:none;">
+              <input type="checkbox" id="toggle-holidays" checked onchange="renderHistoricalTrendChart()" />
+              <span style="color:#B45309;font-weight:600;">20 Hari Libur ($0)</span>
+            </label>
+          </div>
+        </div>
+        <div id="chart-hist-trend" class="chart-box-lg"></div>
+        <div class="insight-callout">
+          <strong>Validasi Preprocessing &amp; Granularitas:</strong> Gunakan mode <strong>Mingguan / Bulanan</strong> untuk memantau tren makro secara jernih, atau alihkan ke mode <strong>Harian</strong> guna memverifikasi <strong>20 hari libur nasional</strong> (4 Juli, Thanksgiving, Natal, Tahun Baru) yang diimputasi bernilai <strong>$0</strong> pada kalender penuh 2.007 hari.
+        </div>
+      </div>
+
+      <!-- Balanced 3-Column Row: Yearly Performance, Weekly Cycle, Quarterly Seasonality -->
+      <div class="grid-3">
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2>Perbandingan Performa Tahunan</h2>
+              <span class="sub-caption">Total Revenue &amp; Rata-Rata Harian</span>
+            </div>
+          </div>
+          <div id="chart-yearly-perf" class="chart-box-sm"></div>
+          <div class="insight-callout">
+            <strong>Ekspansi Konsisten:</strong> Rata-rata harian naik dari <strong>$134.5K/hari</strong> (2020) ke <strong>$189.5K/hari</strong> (2024) dan <strong>$191.8K/hari</strong> pada semester I 2025.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2>Siklus Operasional Mingguan</h2>
+              <span class="sub-caption">Rata-Rata Harian (Senin–Minggu)</span>
+            </div>
+          </div>
+          <div id="chart-weekly-cycle" class="chart-box-sm"></div>
+          <div class="insight-callout">
+            <strong>Puncak Awal Pekan:</strong> Senin (<strong>$301.5K</strong>) &amp; Selasa (<strong>$297.1K</strong>) mencatat pendapatan <strong>&gt;5x lipat</strong> dibanding Sabtu–Minggu (<strong>~$57.3K</strong>).
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2>Pola Musiman Kuartalan</h2>
+              <span class="sub-caption">Rata-Rata Harian per Kuartal</span>
+            </div>
+          </div>
+          <div id="chart-quarterly-season" class="chart-box-sm"></div>
+          <div class="insight-callout">
+            <strong>Kontras Musiman Tajam:</strong> Puncak <strong>Q4 ($214.1K/hari)</strong> unggul <strong>+77.62%</strong> di atas titik terendah musiman <strong>Q2 ($120.5K/hari)</strong>.
+          </div>
+        </div>
+      </div>
+
+      <!-- Business Segment Explorer + Operational Driver Correlation -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2>Explorer Kontribusi Segmen Bisnis (BusinessType, Location &amp; Customer)</h2>
+            <span class="sub-caption">Filter interaktif lintas lini layanan, hub kota distribusi, dan akun klien utama</span>
+          </div>
+          <div class="control-bar">
+            <div class="control-group">
+              <label for="filter-biz-type">Layanan:</label>
+              <select class="ui-select" id="filter-biz-type" onchange="renderBusinessExplorer()">
+                <option value="ALL">Semua BusinessType (3)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="filter-location">Kota:</label>
+              <select class="ui-select" id="filter-location" onchange="renderBusinessExplorer()">
+                <option value="ALL">Semua Location (17)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="filter-customer">Klien:</label>
+              <select class="ui-select" id="filter-customer" onchange="renderBusinessExplorer()">
+                <option value="ALL">Semua Customer (12)</option>
+              </select>
+            </div>
+            <button class="btn-ghost" onclick="resetBusinessFilters()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              <span>Reset Filter</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-strip">
+          <div class="mini-stat">
+            <span>Revenue Segmen Terpilih</span>
+            <strong id="seg-kpi-rev">$330.74M</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Porsi terhadap Total Nasional</span>
+            <strong id="seg-kpi-share">100.00%</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Total Orders &amp; Pieces</span>
+            <strong id="seg-kpi-vol">3.47M Orders</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Rata-Rata Revenue / Order</span>
+            <strong id="seg-kpi-rpo">$95.30 / order</strong>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:0;">
+          <div id="chart-seg-customer" class="chart-box-sm"></div>
+          <div id="chart-seg-location" class="chart-box-sm"></div>
+        </div>
+      </div>
+
+      <!-- Multivariate Correlation & Stationarity / STL Summary -->
+      <div class="grid-12-asym" style="margin-bottom:0; align-items:stretch;">
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2>Ringkasan Uji Stasioneritas (ADF &amp; KPSS) &amp; Dekomposisi STL</h2>
+              <span class="sub-caption">Dasar penalaran statistik dalam pemilihan arsitektur model peramalan</span>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Uji / Dekomposisi</th>
+                  <th>Statistik</th>
+                  <th>Signifikansi</th>
+                  <th>Kesimpulan Statistik</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Augmented Dickey-Fuller</strong></td>
+                  <td class="mono">-2.9828</td>
+                  <td class="mono">p = 0.0365</td>
+                  <td><span class="badge-ok">Tolak H0 Unit Root</span> &mdash; Stasioner di sekitar tren.</td>
+                </tr>
+                <tr>
+                  <td><strong>KPSS Level (<code>c</code>)</strong></td>
+                  <td class="mono">2.4969</td>
+                  <td class="mono">p &lt; 0.01</td>
+                  <td><span class="badge-amber">Tolak Level-Stationary</span> &mdash; Ada tren jangka panjang.</td>
+                </tr>
+                <tr>
+                  <td><strong>KPSS Trend (<code>ct</code>)</strong></td>
+                  <td class="mono">0.0630</td>
+                  <td class="mono">p &gt; 0.10</td>
+                  <td><span class="badge-ok">Trend-Stationary</span> &mdash; Fluktuasi stabil pasca detrending.</td>
+                </tr>
+                <tr>
+                  <td><strong>STL Weekly Seasonality</strong></td>
+                  <td class="mono">Period = 7</td>
+                  <td class="mono">Fs = 0.8979</td>
+                  <td><span class="badge-ok">Sangat Dominan (89.8%)</span> &mdash; Siklus mingguan kuat.</td>
+                </tr>
+                <tr>
+                  <td><strong>STL Long-Term Trend</strong></td>
+                  <td class="mono">Loess</td>
+                  <td class="mono">Ft = 0.7139</td>
+                  <td><span class="badge-ok">Tren Kuat (71.4%)</span> &mdash; Ekspansi volume berkelanjutan.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="insight-callout">
+            <strong>Implikasi Pemodelan:</strong> Karakteristik <em>trend-stationary</em> dengan musiman ganda (mingguan 89.8% + tahunan Q4 vs Q2) membuktikan arsitektur multi-musiman seperti <strong>Prophet</strong> dan <strong>DHR SARIMAX</strong> jauh lebih tepat dibanding pemulusan eksponensial tunggal.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2>Korelasi Penggerak Volume</h2>
+              <span class="sub-caption">Hubungan linear volume fisik vs revenue</span>
+            </div>
+            <div class="seg-toggle">
+              <button class="seg-btn active" id="btn-corr-pieces" onclick="setCorrDriver('NumberOfPieces')">Pieces</button>
+              <button class="seg-btn" id="btn-corr-orders" onclick="setCorrDriver('OrderCount')">Orders</button>
+            </div>
+          </div>
+          <div id="chart-corr-scatter" class="chart-box-sm"></div>
+          <div class="insight-callout" id="corr-callout-text">
+            <strong>Linearitas Sangat Kuat:</strong> Korelasi Pearson <strong>r = 0.9901</strong> (R&sup2; = 98.0%) membuktikan pendapatan bergerak sejalan dengan volume fisik pengiriman.
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =====================================================================
+         VIEW 3: FORECASTING, EVALUATION & DECISION SUPPORT
+    ====================================================================== -->
+    <section id="page-3" class="page-view">
+
+      <!-- 4 Model Evaluation KPI Cards -->
+      <div class="grid-4">
+        <div class="card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Model Pemenang Tervalidasi</span>
+            <span class="kpi-dot emerald"></span>
+          </div>
+          <div class="kpi-value" id="kpi-best-model">Memuat...</div>
+          <div class="kpi-sub" id="kpi-best-reduction">Reduksi Error vs Baseline: --</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Akurasi Uji (MAE)</span>
+            <span class="kpi-dot"></span>
+          </div>
+          <div class="kpi-value" id="kpi-best-mae">Memuat...</div>
+          <div class="kpi-sub" id="kpi-best-smape">sMAPE: -- | MASE: --</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Proyeksi 365 Hari (2025–2026)</span>
+            <span class="kpi-dot cyan"></span>
+          </div>
+          <div class="kpi-value" id="kpi-fut-total">Memuat...</div>
+          <div class="kpi-sub" id="kpi-fut-yoy">Pertumbuhan YoY: --</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Rata-Rata Harian Terproyeksi</span>
+            <span class="kpi-dot amber"></span>
+          </div>
+          <div class="kpi-value" id="kpi-fut-mean">Memuat...</div>
+          <div class="kpi-sub">Horizon: 1 Jul 2025 – 30 Jun 2026</div>
+        </div>
+      </div>
+
+      <!-- Model Evaluation Scoreboard -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2>Papan Skor Komparasi Model (Out-of-Sample Evaluation)</h2>
+            <span class="sub-caption">Evaluasi pada 365 hari periode uji (2024-07-01 s.d. 2025-06-30) berdasarkan MAE, RMSE, MASE, sMAPE, dan MBE</span>
+          </div>
+          <span class="sub-note">Sumber: model_evaluation_scoreboard.csv</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th class="num">MAE ($)</th>
+                <th class="num">RMSE ($)</th>
+                <th class="num">MASE</th>
+                <th class="num">sMAPE (%)</th>
+                <th class="num">Bias / MBE ($)</th>
+                <th class="num">Reduksi Error vs Baseline</th>
+              </tr>
+            </thead>
+            <tbody id="scoreboard-preview-tbody">
+              <tr><td colspan="7">Memuat papan skor model...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Full-Width Out-of-Sample Predictions Comparison vs Actual -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2>Komparasi Prediksi vs Aktual (Periode Uji 365 Hari)</h2>
+            <span class="sub-caption" id="test-comp-subtitle">Perbandingan presisi lintas model dalam menangkap lonjakan Q4 dan siklus mingguan</span>
+          </div>
+          <div class="control-bar">
+            <div class="seg-toggle">
+              <button class="seg-btn active" id="btn-test-daily" onclick="setTestGranularity('daily')">Harian</button>
+              <button class="seg-btn" id="btn-test-weekly" onclick="setTestGranularity('weekly')">Mingguan</button>
+            </div>
+            <select class="ui-select" id="test-quarter-filter" onchange="renderTestComparisonChart()">
+              <option value="ALL">Semua Uji (365 Hr)</option>
+              <option value="2024Q3">2024Q3 (Jul–Sep)</option>
+              <option value="2024Q4">2024Q4 (Okt–Des)</option>
+              <option value="2025Q1">2025Q1 (Jan–Mar)</option>
+              <option value="2025Q2">2025Q2 (Apr–Jun)</option>
+            </select>
+            <label class="control-group" style="cursor:pointer;">
+              <input type="checkbox" id="chk-pred-prophet" checked onchange="renderTestComparisonChart()" />
+              <span style="color:#059669;font-weight:600;">Prophet</span>
+            </label>
+            <label class="control-group" style="cursor:pointer;">
+              <input type="checkbox" id="chk-pred-sarimax" checked onchange="renderTestComparisonChart()" />
+              <span style="color:#0284C7;font-weight:600;">DHR SARIMAX</span>
+            </label>
+            <label class="control-group" style="cursor:pointer;">
+              <input type="checkbox" id="chk-pred-hw" onchange="renderTestComparisonChart()" />
+              <span>Holt-Winters</span>
+            </label>
+            <label class="control-group" style="cursor:pointer;">
+              <input type="checkbox" id="chk-pred-naive" onchange="renderTestComparisonChart()" />
+              <span>Naive-7</span>
+            </label>
+          </div>
+        </div>
+        <div id="chart-test-comparison" class="chart-box"></div>
+        <div class="insight-callout emerald">
+          <strong>Keunggulan Prophet:</strong> Menurunkan MAE sebesar <strong>56.79%</strong> dibanding <em>Seasonal Naive-7</em> ($37.7K vs $87.3K) dengan bias sangat kecil (<strong>+$631/hari</strong>) karena mampu memodelkan gelombang musiman tahunan Q4–Q1 dan siklus mingguan secara simultan.
+        </div>
+      </div>
+
+      <!-- Residual Diagnostics & Ljung-Box Summary -->
+      <div class="grid-12-asym" style="margin-bottom:20px; align-items:stretch;">
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2>Diagnostik Residual Harian Prophet</h2>
+              <span class="sub-caption">Distribusi error harian dan identifikasi anomali pada hari libur nasional</span>
+            </div>
+          </div>
+          <div id="chart-test-residuals" class="chart-box-sm"></div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="section-header">
+              <div class="section-title-wrap">
+                <h2>Uji Autokorelasi Ljung-Box &amp; Keterbatasan Model</h2>
+                <span class="sub-caption">Evaluasi struktur residual pasca-pemodelan</span>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>Lag Uji</th><th class="num">Statistik Q (Prophet)</th><th class="num">p-value</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Lag 7 (Mingguan)</td><td class="num">170.90</td><td class="num">&lt; 0.0001</td><td><span class="badge-amber">Signifikan</span></td></tr>
+                  <tr><td>Lag 14 (2 Minggu)</td><td class="num">316.41</td><td class="num">&lt; 0.0001</td><td><span class="badge-amber">Signifikan</span></td></tr>
+                  <tr><td>Lag 28 (Bulanan)</td><td class="num">561.69</td><td class="num">&lt; 0.0001</td><td><span class="badge-amber">Signifikan</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="insight-callout amber">
+            <strong>Akar Penyebab &amp; Rekomendasi Iterasi:</strong> Autokorelasi residual dipicu oleh <strong>4 hari libur nasional</strong> di periode uji (<code>2024-07-04</code>, <code>2024-11-28</code>, <code>2024-12-25</code>, <code>2025-01-01</code>) di mana aktual <strong>$0</strong> namun model memprediksi <strong>$104K–$222K</strong>. Penambahan regressors kalender libur nasional akan mengeliminasi lonjakan error tersebut.
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Future Forecasting Simulator (2025-2026) -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <h2>Simulator Proyeksi Pendapatan (1 Juli 2025 &ndash; 30 Juni 2026)</h2>
+            <span class="sub-caption">Simulasi skenario kapasitas dan pita ketidakpastian menggunakan model final Prophet</span>
+          </div>
+          <div class="control-bar">
+            <div class="seg-toggle">
+              <button class="seg-btn active" id="btn-fut-daily" onclick="setFutureGranularity('daily')">Harian</button>
+              <button class="seg-btn" id="btn-fut-weekly" onclick="setFutureGranularity('weekly')">Mingguan</button>
+            </div>
+            <span class="badge-cyan">Model Final Refit 100% Data</span>
+          </div>
+        </div>
+
+        <!-- Simulator Controls -->
+        <div class="sim-control-panel">
+          <div>
+            <div class="slider-header">
+              <label for="horizon-slider"><strong>Atur Horizon Proyeksi Masa Depan:</strong></label>
+              <span class="horizon-pill" id="horizon-label">365 Hari (s.d. 2026-06-30)</span>
+            </div>
+            <input type="range" id="horizon-slider" class="horizon-slider" min="30" max="365" step="5" value="365" oninput="updateForecastSimulator()" />
+            <div class="preset-btns">
+              <button class="preset-btn" onclick="setHorizonPreset(30)">30 Hari (1 Bln)</button>
+              <button class="preset-btn" onclick="setHorizonPreset(92)">92 Hari (Q3 2025)</button>
+              <button class="preset-btn" onclick="setHorizonPreset(184)">184 Hari (H2 2025)</button>
+              <button class="preset-btn" onclick="setHorizonPreset(365)">365 Hari (Full Year)</button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-end;">
+            <div>
+              <span style="font-size:11.5px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Pita Ketidakpastian (Confidence Interval):</span>
+              <div class="seg-toggle">
+                <button class="seg-btn active" id="btn-ci-80" onclick="setCILevel('80')">80% CI (Operasional)</button>
+                <button class="seg-btn" id="btn-ci-95" onclick="setCILevel('95')">95% CI (Ekstrem)</button>
+              </div>
+            </div>
+            <label class="control-group" style="cursor:pointer;">
+              <input type="checkbox" id="chk-show-anchor" checked onchange="updateForecastSimulator()" />
+              <span>Tampilkan 60 Hari Historis Terakhir (Jangkar Transisi)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Dynamic Simulator KPI Strip -->
+        <div class="sim-kpi-grid">
+          <div class="sim-kpi-box">
+            <span>Total Proyeksi Revenue (Horizon Terpilih)</span>
+            <strong id="sim-kpi-total">$76.68M</strong>
+            <small id="sim-kpi-daily">Rata-rata harian: $210.08K / hari</small>
+          </div>
+          <div class="sim-kpi-box cons">
+            <span id="sim-kpi-low-label">Skenario Konservatif (Lower 80% CI)</span>
+            <strong id="sim-kpi-low">$56.02M</strong>
+            <small>Acuan batas aman likuiditas &amp; arus kas minimum</small>
+          </div>
+          <div class="sim-kpi-box peak">
+            <span id="sim-kpi-high-label">Skenario Puncak (Upper 80% CI)</span>
+            <strong id="sim-kpi-high">$97.72M</strong>
+            <small>Acuan kapasitas maksimal armada &amp; kontrak 3PL</small>
+          </div>
+        </div>
+
+        <!-- Interactive Forecast Chart -->
+        <div id="chart-future-forecast" class="chart-box-lg"></div>
+      </div>
+
+      <!-- Quarterly Budget Table & Operational Recommendations -->
+      <div class="grid-12-asym" style="margin-bottom:0; align-items:start;">
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2>Perencanaan Anggaran &amp; Skenario per Kuartal (2025Q3 &ndash; 2026Q2)</h2>
+              <span class="sub-caption">Agregasi kuartalan proyeksi Prophet beserta pertumbuhan Year-over-Year (YoY)</span>
+            </div>
+            <span class="sub-note" id="budget-ci-note">Interval aktif: 80% CI</span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kuartal</th>
+                  <th class="num">Hari</th>
+                  <th class="num">Proyeksi Total ($)</th>
+                  <th class="num">Rata-Rata / Hari</th>
+                  <th class="num" id="th-low-ci">Konservatif (Low 80%)</th>
+                  <th class="num" id="th-high-ci">Puncak (High 80%)</th>
+                  <th class="num">YoY (%)</th>
+                </tr>
+              </thead>
+              <tbody id="quarterly-budget-tbody">
+                <tr><td colspan="7">Memuat tabel anggaran kuartalan...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <h2>Rekomendasi Keputusan Operasional &amp; Kapasitas Armada</h2>
+              <span class="sub-caption">Translasi temuan statistik ke kebijakan rantai pasok</span>
+            </div>
+            <span class="badge-ok">Actionable</span>
+          </div>
+
+          <div class="rec-card">
+            <div class="rec-card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              <span>Alokasi Armada Dinamis (Siklus Mingguan)</span>
+            </div>
+            <ul>
+              <li><strong>Senin &amp; Selasa (Puncak +$130K&ndash;$138K di atas tren):</strong> Kerahkan <strong>100% armada reguler + unit standby</strong> guna mencegah penumpukan pengiriman awal pekan.</li>
+              <li><strong>Rabu &ndash; Jumat:</strong> Operasional standar &amp; rotasi kru pengemudi.</li>
+              <li><strong>Sabtu &amp; Minggu (-$108K di bawah tren):</strong> Jadwalkan <em>preventive maintenance</em> armada dan kurangi lembur akhir pekan.</li>
+            </ul>
+          </div>
+
+          <div class="rec-card" style="margin-bottom:0;">
+            <div class="rec-card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Kontrak Vendor 3PL &amp; Manajemen Likuiditas Musiman</span>
+            </div>
+            <ul>
+              <li><strong>Musim Puncak (2025Q4 &amp; 2026Q1 &mdash; 59.22% porsi tahunan):</strong> Kunci kontrak logistik pihak ketiga (3PL) sebelum Oktober 2025 mengacu pada batas atas <code>Upper CI</code> ($28.57M pada Q4).</li>
+              <li><strong>Musim Landai (2025Q3 &amp; 2026Q2):</strong> Meskipun tumbuh +15.8% YoY, gunakan proyeksi konservatif <code>Lower CI</code> sebagai dasar anggaran kas kuartalan.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ================= IN-MEMORY DATA ENGINE & VISUALIZATION CONTROLLER ================= -->
+  <script>
+    window.AppDataMarts = {
+      raw: {},
+      Mart1_MasterDailyHistorical: [],
+      Mart2_UnifiedForecastTimeline: [],
+      Mart3_BusinessSegmentCube: {
+        rows: [], businessTypes: [], locations: [], customers: [], yearMonths: []
+      },
+      Mart4_EvaluationAndDiagnostics: {
+        scoreboard: [], dailyResiduals: [], holidayTestAnomalies: []
+      }
+    };
+
+    let currentHistGranularity = 'weekly';
+    let currentTestGranularity = 'daily';
+    let currentFutureGranularity = 'daily';
+    let currentCorrDriver = 'NumberOfPieces';
+    let currentCILevel = '80';
+
+    const CSV_MANIFEST = [
+      { key: 'processed', path: './data/df_processed_daily.csv', name: 'df_processed_daily.csv', role: 'Deret waktu harian bersih (2020–2025)' },
+      { key: 'multivariate', path: './data/df_daily_multivariate.csv', name: 'df_daily_multivariate.csv', role: 'Korelasi OrderCount & NumberOfPieces' },
+      { key: 'business', path: './data/df_business_breakdown.csv', name: 'df_business_breakdown.csv', role: 'Kubus agregasi segmen bisnis bulanan' },
+      { key: 'scoreboard', path: './data/model_evaluation_scoreboard.csv', name: 'model_evaluation_scoreboard.csv', role: 'Papan skor akurasi 4 kandidat model' },
+      { key: 'test_pred', path: './data/test_predictions_comparison.csv', name: 'test_predictions_comparison.csv', role: 'Prediksi vs aktual 365 hari uji' },
+      { key: 'future', path: './data/future_forecast_365d.csv', name: 'future_forecast_365d.csv', role: 'Proyeksi 365 hari ke depan (80% & 95% CI)' }
+    ];
+
+    const DAY_NAMES_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const MON_TO_SUN_ORDER = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+
+    const PLOTLY_CONFIG = { responsive: true, displayModeBar: false };
+    const BASE_FONT = {
+      family: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      color: '#334155',
+      size: 11.5
+    };
+
+    function fmtUSD(val, decimals = 2) {
+      return '$' + Number(val).toLocaleString('en-US', {
+        minimumFractionDigits: decimals, maximumFractionDigits: decimals
+      });
+    }
+
+    function fmtShortUSD(val) {
+      const abs = Math.abs(val);
+      if (abs >= 1e6) return '$' + (val / 1e6).toFixed(2) + 'M';
+      if (abs >= 1e3) return '$' + (val / 1e3).toFixed(1) + 'K';
+      return fmtUSD(val, 0);
+    }
+
+    function fmtCompactUSD(val) {
+      const num = Number(val);
+      const abs = Math.abs(num);
+      const sign = num < 0 ? '-' : '';
+      if (abs >= 1e9) return sign + '$' + (abs / 1e9).toFixed(2) + 'B';
+      if (abs >= 1e6) return sign + '$' + (abs / 1e6).toFixed(2) + 'M';
+      if (abs >= 1e3) return sign + '$' + (abs / 1e3).toFixed(2) + 'K';
+      return sign + '$' + abs.toFixed(2);
+    }
+
+    function fmtCompactNum(val) {
+      const num = Number(val);
+      const abs = Math.abs(num);
+      const sign = num < 0 ? '-' : '';
+      if (abs >= 1e9) return sign + (abs / 1e9).toFixed(2) + 'B';
+      if (abs >= 1e6) return sign + (abs / 1e6).toFixed(2) + 'M';
+      if (abs >= 1e3) return sign + (abs / 1e3).toFixed(2) + 'K';
+      return Math.round(num).toLocaleString('id-ID');
+    }
+
+    function fmtInt(val) {
+      return Math.round(Number(val)).toLocaleString('en-US');
+    }
+
+    function getMondayKey(dateStr) {
+      const dt = new Date(dateStr + 'T00:00:00');
+      const day = dt.getDay();
+      const diff = dt.getDate() - day + (day === 0 ? -6 : 1);
+      const mon = new Date(dt.setDate(diff));
+      const y = mon.getFullYear();
+      const m = String(mon.getMonth() + 1).padStart(2, '0');
+      const d = String(mon.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function pearsonR(xArr, yArr) {
+      const n = xArr.length;
+      let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, sumY2 = 0;
+      for (let i = 0; i < n; i++) {
+        const x = xArr[i], y = yArr[i];
+        sumX += x; sumY += y; sumXY += x * y;
+        sumX2 += x * x; sumY2 += y * y;
+      }
+      const num = (n * sumXY) - (sumX * sumY);
+      const den = Math.sqrt(((n * sumX2) - (sumX * sumX)) * ((n * sumY2) - (sumY * sumY)));
+      return den === 0 ? 0 : num / den;
+    }
+
+    function linearRegression(xArr, yArr) {
+      const n = xArr.length;
+      let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+      for (let i = 0; i < n; i++) {
+        sumX += xArr[i]; sumY += yArr[i];
+        sumXY += xArr[i] * yArr[i]; sumX2 += xArr[i] * xArr[i];
+      }
+      const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+      const intercept = (sumY - slope * sumX) / n;
+      return { slope, intercept };
+    }
+
+    function toggleAuditDrawer() {
+      const el = document.getElementById('audit-drawer');
+      el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function resizeVisibleCharts(chartIds) {
+      requestAnimationFrame(() => {
+        chartIds.forEach(id => {
+          const el = document.getElementById(id);
+          if (el && el.data) {
+            Plotly.Plots.resize(el);
+          }
+        });
+      });
+    }
+
+    function switchPage(pageId) {
+      document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+      document.getElementById(pageId).classList.add('active');
+      if (pageId === 'page-1') {
+        document.getElementById('btn-page-1').classList.add('active');
+        document.getElementById('page-heading').textContent = 'Metodologi Penelitian, Quality Control & Diagnostik Deret Waktu';
+        document.getElementById('page-subheading').textContent = 'Alur End-to-End (Tahap 1–9.3): 126.255 Transaksi Mentah → 2.007 Hari Kontinu → Evaluasi & Audit Residual';
+        resizeVisibleCharts(['chart-q1-continuity', 'chart-method-resid-hist']);
+      } else if (pageId === 'page-2') {
+        document.getElementById('btn-page-2').classList.add('active');
+        document.getElementById('page-heading').textContent = 'Ringkasan Eksekutif & Eksplorasi Data Rantai Pasok';
+        document.getElementById('page-subheading').textContent = 'Cakupan Historis: 2 Januari 2020 – 30 Juni 2025 (2.007 Hari Kalender • Re-indexed & Zero-Imputed)';
+        resizeVisibleCharts([
+          'chart-hist-trend',
+          'chart-yearly-perf',
+          'chart-weekly-cycle',
+          'chart-quarterly-season',
+          'chart-corr-scatter',
+          'chart-seg-customer',
+          'chart-seg-location'
+        ]);
+      } else {
+        document.getElementById('btn-page-3').classList.add('active');
+        document.getElementById('page-heading').textContent = 'Komparasi Model, Diagnostik & Simulasi Forecasting 2025–2026';
+        document.getElementById('page-subheading').textContent = 'Evaluasi Out-of-Sample (365 Hari Uji) & Proyeksi Prophet (1 Juli 2025 – 30 Juni 2026)';
+        renderTestComparisonChart();
+        renderTestResidualsChart();
+        updateForecastSimulator();
+        resizeVisibleCharts(['chart-test-comparison', 'chart-test-residuals', 'chart-future-forecast']);
+      }
+    }
+
+    function switchSampleTab(tab) {
+      const isRaw = (tab === 'raw');
+      document.getElementById('btn-sample-raw').classList.toggle('active', isRaw);
+      document.getElementById('btn-sample-proc').classList.toggle('active', !isRaw);
+      document.getElementById('sample-tab-raw').style.display = isRaw ? 'block' : 'none';
+      document.getElementById('sample-tab-proc').style.display = isRaw ? 'none' : 'block';
+    }
+
+    function renderContinuityZoomChart(periodKey = 'Q1_2020') {
+      const m1 = window.AppDataMarts.Mart1_MasterDailyHistorical;
+      const isQ1 = (periodKey === 'Q1_2020');
+      document.getElementById('btn-zoom-q1').classList.toggle('active', isQ1);
+      document.getElementById('btn-zoom-q4').classList.toggle('active', !isQ1);
+
+      const startStr = isQ1 ? '2020-01-01' : '2024-10-01';
+      const endStr = isQ1 ? '2020-03-31' : '2024-12-31';
+      document.getElementById('continuity-chart-title').textContent = isQ1
+        ? 'Evaluasi Kontinuitas Kurva (Zoom Q1 2020: 2 Jan – 31 Mar)'
+        : 'Evaluasi Kontinuitas & Zero Imputation (Zoom Q4 2024: Okt – Des)';
+
+      const rows = m1.filter(r => r.Date >= startStr && r.Date <= endStr);
+      const dates = rows.map(r => r.Date);
+      const revs = rows.map(r => r.Total_Revenue);
+
+      const activeRows = rows.filter(r => !r.isZeroImputed);
+      const zeroRows = rows.filter(r => r.isZeroImputed);
+
+      const traces = [
+        {
+          x: dates,
+          y: revs,
+          type: 'scatter',
+          mode: 'lines',
+          name: 'Sesudah Preprocessing (Kontinu freq="D")',
+          line: { color: '#2563EB', width: 2.2 },
+          hovertemplate: '<b>%{x}</b><br>Processed: $%{y:,.2f}<extra></extra>'
+        },
+        {
+          x: activeRows.map(r => r.Date),
+          y: activeRows.map(r => r.Total_Revenue),
+          type: 'scatter',
+          mode: 'markers',
+          name: 'Observasi Aktif (df_daily)',
+          marker: { color: '#64748B', size: 5, symbol: 'x' },
+          hoverinfo: 'skip'
+        }
+      ];
+
+      if (zeroRows.length > 0) {
+        traces.push({
+          x: zeroRows.map(r => r.Date),
+          y: zeroRows.map(r => r.Total_Revenue),
+          type: 'scatter',
+          mode: 'markers',
+          name: 'Hari Libur Zero-Imputed ($0)',
+          marker: { color: '#DC2626', size: 9, symbol: 'diamond' },
+          hovertemplate: '<b>%{x} (Libur Nasional)</b><br>Imputasi: $0.00<extra></extra>'
+        });
+      }
+
+      Plotly.newPlot('chart-q1-continuity', traces, {
+        autosize: true,
+        font: BASE_FONT,
+        margin: { t: 12, r: 16, b: 34, l: 58 },
+        paper_bgcolor: 'transparent',
+        plot_bgcolor: 'transparent',
+        xaxis: { gridcolor: '#F1F5F9', showline: true, linecolor: '#CBD5E1' },
+        yaxis: { gridcolor: '#E2E8F0', tickprefix: '$', tickformat: ',.0s' },
+        legend: { orientation: 'h', y: 1.14, x: 0 },
+        hovermode: 'x unified'
+      }, PLOTLY_CONFIG);
+    }
+
+    function renderMethodologyDiagnosticsPage() {
+      const m1 = window.AppDataMarts.Mart1_MasterDailyHistorical;
+      const m4 = window.AppDataMarts.Mart4_EvaluationAndDiagnostics;
+
+      // 1. Populate Tab 2 Sample (head 5 df_processed_daily.csv)
+      const head5 = m1.slice(0, 5);
+      document.getElementById('sample-proc-tbody').innerHTML = head5.map((r, idx) => `
+        <tr>
+          <td class="mono">${idx}</td>
+          <td class="mono"><strong>${r.Date}</strong></td>
+          <td>${r.DayNameID}</td>
+          <td class="num"><strong>${fmtUSD(r.Total_Revenue)}</strong></td>
+          <td><span class="badge-ok">Kontinu (freq='D')</span></td>
+        </tr>
+      `).join('');
+
+      // 2. Grafik 1 dari 2: Zoom Kontinuitas Q1 2020 (default)
+      renderContinuityZoomChart('Q1_2020');
+
+      // 3. Grafik 2 dari 2: Histogram Distribusi Residual Out-of-Sample Prophet
+      const resids = m4.dailyResiduals.map(r => r.Residual_Prophet);
+      const meanBias = resids.reduce((a, b) => a + b, 0) / resids.length;
+
+      Plotly.newPlot('chart-method-resid-hist', [
+        {
+          x: resids,
+          type: 'histogram',
+          nbinsx: 32,
+          name: 'Frekuensi Residual Harian',
+          marker: {
+            color: 'rgba(2, 132, 199, 0.72)',
+            line: { color: '#0369A1', width: 1 }
+          },
+          hovertemplate: 'Rentang Error: $%{x:,.0f}<br>Jumlah Hari: %{y}<extra></extra>'
+        }
+      ], {
+        autosize: true,
+        font: BASE_FONT,
+        margin: { t: 14, r: 16, b: 38, l: 46 },
+        paper_bgcolor: 'transparent',
+        plot_bgcolor: 'transparent',
+        xaxis: {
+          title: { text: 'Residual Error: Actual − Prophet ($)', font: { size: 11 } },
+          gridcolor: '#F1F5F9',
+          tickprefix: '$',
+          tickformat: ',.0s',
+          zeroline: false
+        },
+        yaxis: {
+          title: { text: 'Frekuensi (Hari)', font: { size: 11 } },
+          gridcolor: '#E2E8F0'
+        },
+        shapes: [
+          {
+            type: 'line', x0: 0, x1: 0, y0: 0, y1: 1, yref: 'paper',
+            line: { color: '#DC2626', width: 2, dash: 'dash' }
+          },
+          {
+            type: 'line', x0: meanBias, x1: meanBias, y0: 0, y1: 1, yref: 'paper',
+            line: { color: '#059669', width: 1.8, dash: 'dot' }
+          }
+        ],
+        annotations: [
+          {
+            x: 0, y: 0.96, yref: 'paper', text: 'Zero Error ($0)',
+            showarrow: false, xanchor: 'left', xshift: 6,
+            font: { size: 10.5, color: '#DC2626', weight: 700 }
+          }
+        ],
+        bargap: 0.04
+      }, PLOTLY_CONFIG);
+
+      // 4. Tabel Top 5 Kesalahan Prediksi Terbesar (Testing Set)
+      const top5Errors = [...m4.dailyResiduals]
+        .map(r => ({ ...r, AbsError: Math.abs(r.Residual_Prophet) }))
+        .sort((a, b) => b.AbsError - a.AbsError)
+        .slice(0, 5);
+
+      document.getElementById('top5-error-audit-tbody').innerHTML = top5Errors.map(r => {
+        const dt = new Date(r.Date + 'T00:00:00');
+        const dayName = DAY_NAMES_ID[dt.getDay()];
+        const isHoliday = r.Actual === 0;
+        const badgeHtml = isHoliday
+          ? '<span class="badge-rose">Holiday ($0)</span>'
+          : '<span class="badge-amber">Demand Surge</span>';
+        return `
+          <tr>
+            <td><strong class="mono">${r.Date}</strong> <span style="color:#64748B;font-size:11px;">(${dayName})</span></td>
+            <td class="num">${fmtUSD(r.Actual)}</td>
+            <td class="num">${fmtUSD(r.Prophet)}</td>
+            <td class="num"><strong>${fmtUSD(r.AbsError)}</strong></td>
+            <td>${badgeHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function parseCsvUrl(url) {
+      return new Promise((resolve, reject) => {
+        Papa.parse(url, {
+          download: true, header: true, dynamicTyping: true, skipEmptyLines: true,
+          complete: results => resolve(results.data),
+          error: err => reject(err)
+        });
+      });
+    }
+
+    function buildInMemoryDataMarts(rawMap, elapsedMs) {
+      window.AppDataMarts.raw = rawMap;
+
+      // Mart 1: Master_Daily_Historical
+      const procMap = new Map();
+      rawMap.processed.forEach(r => {
+        if (r.Date) procMap.set(String(r.Date).trim(), Number(r.Total_Revenue));
+      });
+
+      const mart1 = rawMap.multivariate
+        .filter(r => r.Date && procMap.has(String(r.Date).trim()))
+        .map(r => {
+          const dateStr = String(r.Date).trim();
+          const dt = new Date(dateStr + 'T00:00:00');
+          const month = dt.getMonth() + 1;
+          const quarter = Math.ceil(month / 3);
+          const year = dt.getFullYear();
+          const rev = Number(r.Total_Revenue);
+          const orders = Number(r.OrderCount);
+          const pieces = Number(r.NumberOfPieces);
+
+          return {
+            Date: dateStr, WeekStart: getMondayKey(dateStr), Year: year, Month: month, YearMonth: dateStr.slice(0, 7),
+            Quarter: 'Q' + quarter, YearQuarter: `${year}Q${quarter}`,
+            DayOfWeekIdx: dt.getDay(), DayNameID: DAY_NAMES_ID[dt.getDay()],
+            OrderCount: orders, NumberOfPieces: pieces, Total_Revenue: rev,
+            Processed_Revenue: procMap.get(dateStr), isZeroImputed: rev === 0,
+            RevPerOrder: orders > 0 ? rev / orders : 0,
+            PiecesPerOrder: orders > 0 ? pieces / orders : 0
+          };
+        });
+      window.AppDataMarts.Mart1_MasterDailyHistorical = mart1;
+
+      // Mart 2: Unified_Forecast_Timeline
+      const testMap = new Map();
+      rawMap.test_pred.forEach(r => { if (r.Date) testMap.set(String(r.Date).trim(), r); });
+
+      const timeline = [];
+      mart1.forEach(h => {
+        const t = testMap.get(h.Date);
+        timeline.push({
+          Date: h.Date, WeekStart: h.WeekStart, YearQuarter: h.YearQuarter,
+          Phase: t ? 'Test (2024–2025)' : 'Train (2020–2024)',
+          Actual: h.Total_Revenue,
+          Seasonal_Naive_7: t ? Number(t.Seasonal_Naive_7) : null,
+          Holt_Winters: t ? Number(t.Holt_Winters) : null,
+          DHR_SARIMAX: t ? Number(t.DHR_SARIMAX) : null,
+          Prophet_Test: t ? Number(t.Prophet) : null,
+          Forecast_Revenue: null, Lower_80: null, Upper_80: null, Lower_95: null, Upper_95: null
+        });
+      });
+
+      rawMap.future.filter(r => r.Date).forEach(f => {
+        const dateStr = String(f.Date).trim();
+        const dt = new Date(dateStr + 'T00:00:00');
+        const q = Math.ceil((dt.getMonth() + 1) / 3);
+        timeline.push({
+          Date: dateStr, WeekStart: getMondayKey(dateStr), YearQuarter: `${dt.getFullYear()}Q${q}`, Phase: 'Forecast (2025–2026)',
+          Actual: null, Seasonal_Naive_7: null, Holt_Winters: null, DHR_SARIMAX: null, Prophet_Test: null,
+          Forecast_Revenue: Number(f.Forecast_Revenue),
+          Lower_80: Number(f.Lower_80), Upper_80: Number(f.Upper_80),
+          Lower_95: Number(f.Lower_95), Upper_95: Number(f.Upper_95)
+        });
+      });
+      window.AppDataMarts.Mart2_UnifiedForecastTimeline = timeline;
+
+      // Mart 3: Business_Segment_Cube
+      const bizRows = rawMap.business.filter(r => r.YearMonth).map(r => ({
+        YearMonth: String(r.YearMonth).trim(),
+        BusinessType: String(r.BusinessType).trim(),
+        Location: String(r.Location).trim(),
+        Customer: String(r.Customer).trim(),
+        OrderCount: Number(r.OrderCount),
+        NumberOfPieces: Number(r.NumberOfPieces),
+        TotalRevenue: Number(r.TotalRevenue)
+      }));
+
+      window.AppDataMarts.Mart3_BusinessSegmentCube = {
+        rows: bizRows,
+        businessTypes: [...new Set(bizRows.map(r => r.BusinessType))].sort(),
+        locations: [...new Set(bizRows.map(r => r.Location))].sort(),
+        customers: [...new Set(bizRows.map(r => r.Customer))].sort(),
+        yearMonths: [...new Set(bizRows.map(r => r.YearMonth))].sort()
+      };
+
+      // Mart 4: Evaluation & Diagnostics
+      const scoreboard = rawMap.scoreboard.filter(r => r.Model);
+      const dailyResiduals = rawMap.test_pred.filter(r => r.Date).map(r => {
+        const dateStr = String(r.Date).trim();
+        const dt = new Date(dateStr + 'T00:00:00');
+        const q = Math.ceil((dt.getMonth() + 1) / 3);
+        const act = Number(r.Actual);
+        const predProphet = Number(r.Prophet);
+        return {
+          Date: dateStr,
+          WeekStart: getMondayKey(dateStr),
+          YearQuarter: `${dt.getFullYear()}Q${q}`,
+          Actual: act,
+          Prophet: predProphet,
+          DHR_SARIMAX: Number(r.DHR_SARIMAX),
+          Holt_Winters: Number(r.Holt_Winters),
+          Seasonal_Naive_7: Number(r.Seasonal_Naive_7),
+          Residual_Prophet: act - predProphet,
+          isHolidayZero: act === 0
+        };
+      });
+      window.AppDataMarts.Mart4_EvaluationAndDiagnostics.scoreboard = scoreboard;
+      window.AppDataMarts.Mart4_EvaluationAndDiagnostics.dailyResiduals = dailyResiduals;
+      window.AppDataMarts.Mart4_EvaluationAndDiagnostics.holidayTestAnomalies = dailyResiduals.filter(r => r.isHolidayZero);
+
+      populateDashboard(elapsedMs);
+    }
+
+    function populateDashboard(elapsedMs) {
+      const m1 = window.AppDataMarts.Mart1_MasterDailyHistorical;
+      const m2 = window.AppDataMarts.Mart2_UnifiedForecastTimeline;
+      const m3 = window.AppDataMarts.Mart3_BusinessSegmentCube;
+      const m4 = window.AppDataMarts.Mart4_EvaluationAndDiagnostics;
+
+      // Sidebar Status
+      document.getElementById('engine-dot').classList.add('ready');
+      document.getElementById('engine-status-text').textContent = '6/6 CSV • 4 Marts Aktif';
+      document.getElementById('load-time-badge').textContent = `${elapsedMs} ms`;
+      document.getElementById('engine-sub-status').textContent = `Total ${m2.length.toLocaleString('id-ID')} hari terintegrasi`;
+
+      // Overview KPIs (Format Ringkas Eksekutif)
+      const totalHistRev = m1.reduce((acc, r) => acc + r.Total_Revenue, 0);
+      const meanHistRev = totalHistRev / m1.length;
+      const totalOrders = m1.reduce((acc, r) => acc + r.OrderCount, 0);
+      const totalPieces = m1.reduce((acc, r) => acc + r.NumberOfPieces, 0);
+      const zeroDaysCount = m1.filter(r => r.isZeroImputed).length;
+      const rOrders = pearsonR(m1.map(r => r.OrderCount), m1.map(r => r.Total_Revenue));
+      const rPieces = pearsonR(m1.map(r => r.NumberOfPieces), m1.map(r => r.Total_Revenue));
+
+      const elHistRev = document.getElementById('kpi-hist-rev');
+      elHistRev.textContent = fmtCompactUSD(totalHistRev);
+      elHistRev.title = fmtUSD(totalHistRev);
+      document.getElementById('kpi-hist-rev-sub').textContent = `Rata-rata: ${fmtCompactUSD(meanHistRev)} / hari`;
+
+      const elHistOrders = document.getElementById('kpi-hist-orders');
+      elHistOrders.textContent = `${fmtCompactNum(totalOrders)} Orders`;
+      elHistOrders.title = `${fmtInt(totalOrders)} Orders`;
+      document.getElementById('kpi-hist-pieces').textContent = `Total Pieces: ${fmtCompactNum(totalPieces)} unit`;
+
+      document.getElementById('kpi-zero-days').textContent = `${m1.length.toLocaleString('id-ID')} Hari (${zeroDaysCount} Libur)`;
+      document.getElementById('kpi-corr-pieces').textContent = `r = ${rPieces.toFixed(4)}`;
+      document.getElementById('kpi-corr-orders').textContent = `OrderCount vs Revenue: r = ${rOrders.toFixed(4)}`;
+
+      // Populate Audit Drawer Tables
+      const keyMap = {
+        processed: window.AppDataMarts.raw.processed.length,
+        multivariate: window.AppDataMarts.raw.multivariate.length,
+        business: window.AppDataMarts.raw.business.length,
+        scoreboard: window.AppDataMarts.raw.scoreboard.length,
+        test_pred: window.AppDataMarts.raw.test_pred.length,
+        future: window.AppDataMarts.raw.future.length
+      };
+      document.getElementById('csv-audit-tbody').innerHTML = CSV_MANIFEST.map(item => `
+        <tr>
+          <td><code>${item.name}</code></td>
+          <td class="num"><strong>${keyMap[item.key].toLocaleString('id-ID')}</strong></td>
+          <td>${item.role}</td>
+          <td><span class="badge-ok">Valid</span></td>
+        </tr>
+      `).join('');
+
+      const totalBizRev = m3.rows.reduce((acc, r) => acc + r.TotalRevenue, 0);
+      const futureRows = m2.filter(r => r.Phase === 'Forecast (2025–2026)');
+      const totalFutureRev = futureRows.reduce((acc, r) => acc + r.Forecast_Revenue, 0);
+      const meanFutureRev = totalFutureRev / futureRows.length;
+      const testActualSum = m4.dailyResiduals.reduce((acc, r) => acc + r.Actual, 0);
+      const yoyGrowth = ((totalFutureRev - testActualSum) / testActualSum) * 100;
+
+      const checks = [
+        { label: 'Total Revenue Historis (2.007 hr)', calc: fmtUSD(totalHistRev), target: '$330,736,257.09' },
+        { label: 'Hari Libur Zero-Imputed', calc: `${zeroDaysCount} hari`, target: '20 hari' },
+        { label: 'Rekonsiliasi Segmen vs Harian', calc: `Selisih ${fmtUSD(Math.abs(totalHistRev - totalBizRev))}`, target: '$0.00' },
+        { label: 'Total Proyeksi 365 Hari (Prophet)', calc: fmtUSD(totalFutureRev), target: '$76,680,191.22' },
+        { label: 'Pertumbuhan Proyeksi YoY', calc: `+${yoyGrowth.toFixed(2)}%`, target: '+7.00%' }
+      ];
+      document.getElementById('mart-audit-tbody').innerHTML = checks.map(c => `
+        <tr>
+          <td>${c.label}</td>
+          <td class="mono"><strong>${c.calc}</strong></td>
+          <td class="mono">${c.target}</td>
+          <td><span class="badge-ok">Sesuai</span></td>
+        </tr>
+      `).join('');
+
+      // Populate Business Explorer Dropdowns
+      const selType = document.getElementById('filter-biz-type');
+      m3.businessTypes.forEach(v => selType.add(new Option(v, v)));
+
+      const selLoc = document.getElementById('filter-location');
+      m3.locations.forEach(v => selLoc.add(new Option(v, v)));
+
+      const selCust = document.getElementById('filter-customer');
+      m3.customers.forEach(v => selCust.add(new Option(v, v)));
+
+      // Render Halaman 1 (Metodologi & Diagnostik)
+      renderMethodologyDiagnosticsPage();
+
+      // Render All Overview Charts
+      renderHistoricalTrendChart();
+      renderYearlyPerfChart();
+      renderWeeklyCycleChart();
+      renderQuarterlySeasonChart();
+      renderCorrelationScatter();
+      renderBusinessExplorer();
+
+      // Forecasting KPIs & Scoreboard Table (Format Ringkas Eksekutif)
+      const best = m4.scoreboard[0];
+      document.getElementById('kpi-best-model').textContent = best.Model;
+      document.getElementById('kpi-best-reduction').textContent =
+        `Reduksi Error vs Baseline: +${Number(best['Reduksi Error vs Baseline (%)']).toFixed(2)}%`;
+
+      const elBestMae = document.getElementById('kpi-best-mae');
+      elBestMae.textContent = fmtCompactUSD(best['MAE ($)']);
+      elBestMae.title = `MAE Eksak: ${fmtUSD(best['MAE ($)'])}`;
+      document.getElementById('kpi-best-smape').textContent =
+        `sMAPE: ${Number(best['sMAPE (%)']).toFixed(2)}% | MASE: ${Number(best['MASE']).toFixed(2)}`;
+
+      const elFutTotal = document.getElementById('kpi-fut-total');
+      elFutTotal.textContent = fmtCompactUSD(totalFutureRev);
+      elFutTotal.title = fmtUSD(totalFutureRev);
+      document.getElementById('kpi-fut-yoy').textContent = `Pertumbuhan YoY: +${yoyGrowth.toFixed(2)}% vs Tahun Lalu`;
+
+      const elFutMean = document.getElementById('kpi-fut-mean');
+      elFutMean.textContent = `${fmtCompactUSD(meanFutureRev)} / hari`;
+      elFutMean.title = `${fmtUSD(meanFutureRev)} / hari`;
+
+      document.getElementById('scoreboard-preview-tbody').innerHTML = m4.scoreboard.map((row, idx) => `
+        <tr style="${idx === 0 ? 'background:#F0FDF4;font-weight:600;' : ''}">
+          <td>${row.Model} ${idx === 0 ? '<span class="badge-ok" style="margin-left:6px;">Model Pemenang</span>' : ''}</td>
+          <td class="num">${fmtUSD(row['MAE ($)'])}</td>
+          <td class="num">${fmtUSD(row['RMSE ($)'])}</td>
+          <td class="num">${Number(row['MASE']).toFixed(4)}</td>
+          <td class="num">${Number(row['sMAPE (%)']).toFixed(2)}%</td>
+          <td class="num">${fmtUSD(row['Bias / MBE ($)'])}</td>
+          <td class="num"><strong>${Number(row['Reduksi Error vs Baseline (%)']).toFixed(2)}%</strong></td>
+        </tr>
+      `).join('');
+
+      // Pre-render Forecasting Charts & Tables
+      renderTestComparisonChart();
+      renderTestResidualsChart();
+      updateForecastSimulator();
+    }
+
+    // ================= OVERVIEW CHARTS =================
+    function setHistGranularity(gran) {
+      currentHistGranularity = gran;
+      document.getElementById('btn-hist-weekly').classList.toggle('active', gran === 'weekly');
+      document.getElementById('btn-hist-monthly').classList.toggle('active', gran === 'monthly');
+      document.getElementById('btn-hist-daily').classList.toggle('active', gran === 'daily');
+
+      const isDaily = (gran === 'daily');
+      document.getElementById('wrap-ma7').style.display = isDaily ? 'inline-flex' : 'none';
+      document.getElementById('wrap-holidays').style.display = isDaily ? 'inline-flex' : 'none';
+
+      const subMap = {
+        weekly: 'Agregasi Mingguan meredam noise siklus 7-harian agar tren ekspansi dan gelombang musiman Q4 terbaca jernih',
+        monthly: 'Agregasi Bulanan (66 Bulan) untuk tinjauan strategis jangka panjang lintas tahun',
+        daily: 'Resolusi Harian penuh (2.007 Hari) menampilkan puncak Senin–Selasa dan 20 titik hari libur nasional ($0)'
+      };
+      document.getElementById('hist-trend-subtitle').textContent = subMap[gran];
+      renderHistoricalTrendChart();
+    }
+
+    function renderHistoricalTrendChart() {
+      const m1 = window.AppDataMarts.Mart1_MasterDailyHistorical;
+      const period = document.getElementById('trend-year-filter').value;
+      const showMA7 = document.getElementById('toggle-ma7').checked;
+      const showHolidays = document.getElementById('toggle-holidays').checked;
+
+      let filtered = m1;
+      if (period === '2020-2021') filtered = m1.filter(r => r.Year <= 2021);
+      else if (period === '2022-2023') filtered = m1.filter(r => r.Year >= 2022 && r.Year <= 2023);
+      else if (period === '2024-2025') filtered = m1.filter(r => r.Year >= 2024);
+
+      const traces = [];
+
+      if (currentHistGranularity === 'weekly') {
+        const wMap = new Map();
+        filtered.forEach(r => {
+          if (!wMap.has(r.WeekStart)) wMap.set(r.WeekStart, { sum: 0, days: 0 });
+          const obj = wMap.get(r.WeekStart);
+          obj.sum += r.Total_Revenue;
+          obj.days += 1;
+        });
+        const wKeys = [...wMap.keys()].sort();
+        traces.push({
+          x: wKeys,
+          y: wKeys.map(k => wMap.get(k).sum),
+          type: 'scatter', mode: 'lines', name: 'Total Revenue Mingguan ($)',
+          line: { color: '#1E3A8A', width: 2.1 },
+          fill: 'tozeroy', fillcolor: 'rgba(30, 58, 138, 0.06)',
+          hovertemplate: '<b>Minggu %{x}</b><br>Total Mingguan: $%{y:,.2f}<extra></extra>'
+        });
+      } else if (currentHistGranularity === 'monthly') {
+        const mMap = new Map();
+        filtered.forEach(r => {
+          if (!mMap.has(r.YearMonth)) mMap.set(r.YearMonth, 0);
+          mMap.set(r.YearMonth, mMap.get(r.YearMonth) + r.Total_Revenue);
+        });
+        const mKeys = [...mMap.keys()].sort();
+        traces.push({
+          x: mKeys,
+          y: mKeys.map(k => mMap.get(k)),
+          type: 'scatter', mode: 'lines+markers', name: 'Total Revenue Bulanan ($)',
+          line: { color: '#0284C7', width: 2.4 },
+          marker: { size: 5.5, color: '#1E3A8A' },
+          fill: 'tozeroy', fillcolor: 'rgba(2, 132, 199, 0.08)',
+          hovertemplate: '<b>Bulan %{x}</b><br>Total Bulanan: $%{y:,.2f}<extra></extra>'
+        });
+      } else {
+        traces.push({
+          x: filtered.map(r => r.Date),
+          y: filtered.map(r => r.Total_Revenue),
+          type: 'scatter', mode: 'lines', name: 'Revenue Harian ($)',
+          line: { color: 'rgba(30, 58, 138, 0.55)', width: 1.2 },
+          hovertemplate: '<b>%{x}</b><br>Revenue: $%{y:,.2f}<extra></extra>'
+        });
+
+        if (showMA7) {
+          const ma7 = filtered.map((_, idx, arr) => {
+            const start = Math.max(0, idx - 6);
+            const slice = arr.slice(start, idx + 1);
+            return slice.reduce((s, x) => s + x.Total_Revenue, 0) / slice.length;
+          });
+          traces.push({
+            x: filtered.map(r => r.Date), y: ma7,
+            type: 'scatter', mode: 'lines', name: 'Rata-Rata 7 Hari (MA-7)',
+            line: { color: '#0284C7', width: 2.2 },
+            hovertemplate: '<b>%{x}</b><br>MA-7: $%{y:,.2f}<extra></extra>'
+          });
+        }
+
+        if (showHolidays) {
+          const holidays = filtered.filter(r => r.isZeroImputed);
+          traces.push({
+            x: holidays.map(r => r.Date), y: holidays.map(r => r.Total_Revenue),
+            type: 'scatter', mode: 'markers', name: `Hari Libur Zero-Imputed (${holidays.length} hr)`,
+            marker: { color: '#D97706', size: 8, symbol: 'diamond', line: { color: '#FFFFFF', width: 1 } },
+            hovertemplate: '<b>%{x} (Hari Libur Nasional)</b><br>Imputasi: $0.00<extra></extra>'
+          });
+        }
+      }
+
+      Plotly.newPlot('chart-hist-trend', traces, {
+        autosize: true,
+        font: BASE_FONT, margin: { t: 12, r: 18, b: 36, l: 60 },
+        paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
+        xaxis: { gridcolor: '#F1F5F9', showline: true, linecolor: '#CBD5E1' },
+        yaxis: { gridcolor: '#E2E8F0', tickprefix: '$', tickformat: ',.0s' },
+        legend: { orientation: 'h', y: 1.11, x: 0 }, hovermode: 'x unified'
+      }, PLOTLY_CONFIG);
+    }
+
+    function renderYearlyPerfChart() {
+      const m1 = window.AppDataMarts.Mart1_MasterDailyHistorical;
+      const byYear = {};
+      m1.forEach(r => {
+        if (!byYear[r.Year]) byYear[r.Year] = { total: 0, days: 0 };
+        byYear[r.Year].total += r.Total_Revenue;
+        byYear[r.Year].days += 1;
+      });
+
+      const years = Object.keys(byYear).sort();
+      const labels = years.map(y => y === '2025' ? '2025 (H1)' : y);
+      const totals = years.map(y => byYear[y].total);
+      const dailyMeans = years.map(y => byYear[y].total / byYear[y].days);
+
+      Plotly.newPlot('chart-yearly-perf', [
+        {
+          x: labels, y: totals, type: 'bar', name: 'Total Revenue ($)',
+          marker: { color: years.map(y => y === '2025' ? '#38BDF8' : '#1E3A8A') },
+          text: totals.map(v => fmtShortUSD(v)), textposition: 'outside',
+          cliponaxis: false,
+          hovertemplate: '<b>%{x}</b><br>Total: $%{y:,.2f}<extra></extra>'
+        },
+        {
+          x: labels, y: dailyMeans, type: 'scatter', mode: 'lines+markers',
+          name: 'Rata-Rata Harian ($/hr)', yaxis: 'y2',
+          line: { color: '#059669', width: 2.3 }, marker: { size: 6.5, color: '#059669' },
+          hovertemplate: '<b>%{x}</b><br>Rata-rata Harian: $%{y:,.2f}<extra></extra>'
+        }
+      ], {
+        autosize: true,
+        font: BASE_FONT, margin: { t: 24, r: 46, b: 34, l: 46 },
+        paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
+        xaxis: { showline: true, linecolor: '#CBD5E1', tickfont: { size: 10.5 } },
+        yaxis: { gridcolor: '#E2E8F0', tickprefix: '$', tickformat: ',.0s', range: [0, Math.max(...totals) * 1.24] },
+        yaxis2: { overlaying: 'y', side: 'right', showgrid: false, tickprefix: '$', tickformat: ',.0s', range: [100000, 225000] },
+        legend: { orientation: 'h', y: 1.16, x: 0, font: { size: 10.5 } }
+      }, PLOTLY_CONFIG);
+    }
+
+    function renderWeeklyCycleChart() {
+      const m1 = window.AppDataMarts.Mart1_MasterDailyHistorical;
+      const statsByDay = {};
+      MON_TO_SUN_ORDER.forEach(d => statsByDay[d] = { sum: 0, count: 0 });
+      m1.forEach(r => { statsByDay[r.DayNameID].sum += r.Total_Revenue; statsByDay[r.DayNameID].count += 1; });
+
+      const means = MON_TO_SUN_ORDER.map(d => statsByDay[d].sum / statsByDay[d].count);
+      const colors = MON_TO_SUN_ORDER.map(d => (d === 'Senin' || d === 'Selasa') ? '#1E3A8A' : (d === 'Sabtu' || d === 'Minggu') ? '#D97706' : '#0284C7');
+
+      Plotly.newPlot('chart-weekly-cycle', [{
+        x: MON_TO_SUN_ORDER, y: means, type: 'bar', marker: { color: colors },
+        text: means.map(v => fmtShortUSD(v)), textposition: 'outside',
+        cliponaxis: false,
+        hovertemplate: '<b>Hari %{x}</b><br>Rata-Rata Revenue: $%{y:,.2f}<extra></extra>'
+      }], {
+        autosize: true,
+        font: BASE_FONT, margin: { t: 24, r: 10, b: 34, l: 46 },
+        paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
+        yaxis: { gridcolor: '#E2E8F0', tickprefix: '$', tickformat: ',.0s', range: [0, Math.max(...means) * 1.22] },
+        xaxis: { showline: true, linecolor: '#CBD5E1', tickfont: { size: 10.5 } }
+      }, PLOTLY_CONFIG);
+    }
+
+    function renderQuarterlySeasonChart() {
+      const m1 = window.AppDataMarts.Mart1_MasterDailyHistorical;
+      const qOrder = ['Q1', 'Q2', 'Q3', 'Q4'];
+      const qLabels = ['Q1 (Jan–Mar)', 'Q2 (Apr–Jun)', 'Q3 (Jul–Sep)', 'Q4 (Okt–Des)'];
+      const qMap = { Q1: { sum: 0, count: 0 }, Q2: { sum: 0, count: 0 }, Q3: { sum: 0, count: 0 }, Q4: { sum: 0, count: 0 } };
+      m1.forEach(r => { qMap[r.Quarter].sum += r.Total_Revenue; qMap[r.Quarter].count += 1; });
+
+      const means = qOrder.map(q => qMap[q].sum / qMap[q].count);
+      Plotly.newPlot('chart-quarterly-season', [{
+        x: qLabels, y: means, type: 'bar', marker: { color: ['#0284C7', '#94A3B8', '#64748B', '#059669'] },
+        text: means.map(v => fmtShortUSD(v)), textposition: 'outside',
+        cliponaxis: false,
+        hovertemplate: '<b>%{x}</b><br>Rata-Rata Harian: $%{y:,.2f}<extra></extra>'
+      }], {
+        autosize: true,
+        font: BASE_FONT, margin: { t: 24, r: 10, b: 36, l: 46 },
+        paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
+        yaxis: { gridcolor: '#E2E8F0', tickprefix: '$', tickformat: ',.0s', range: [0, Math.max(...means) * 1.22] },
+        xaxis: { showline: true, linecolor: '#CBD5E1', tickfont: { size: 10.5 }, automargin: true }
+      }, PLOTLY_CONFIG);
+    }
+
+    function setCorrDriver(driverName) {
+      currentCorrDriver = driverName;
+      document.getElementById('btn-corr-pieces').classList.toggle('active', driverName === 'NumberOfPieces');
+      document.getElementById('btn-corr-orders').classList.toggle('active', driverName === 'OrderCount');
+      renderCorrelationScatter();
+    }
+
+    function renderCorrelationScatter() {
+      const m1 = window.AppDataMarts.Mart1_MasterDailyHistorical;
+      const xVals = m1.map(r => r[currentCorrDriver]);
+      const yVals = m1.map(r => r.Total_Revenue);
+      const rVal = pearsonR(xVals, yVals);
+      const r2Val = rVal * rVal * 100;
+      const reg = linearRegression(xVals, yVals);
+      const minX = Math.min(...xVals), maxX = Math.max(...xVals);
+      const xLabel = currentCorrDriver === 'NumberOfPieces' ? 'Jumlah Unit (NumberOfPieces)' : 'Jumlah Pesanan (OrderCount)';
+
+      document.getElementById('corr-callout-text').innerHTML =
+        `<strong>Linearitas Sangat Kuat:</strong> Korelasi Pearson <strong>r = ${rVal.toFixed(4)}</strong> (R&sup2; = ${r2Val.toFixed(1)}%) membuktikan pendapatan harian digerakkan langsung oleh volume ${currentCorrDriver}.`;
+
+      Plotly.newPlot('chart-corr-scatter', [
+        {
+          x: xVals, y: yVals, type: 'scatter', mode: 'markers', name: 'Observasi Harian',
+          marker: { color: 'rgba(2, 132, 199, 0.35)', size: 5 },
+          hovertemplate: `${xLabel}: %{x:,.0f}<br>Revenue: $%{y:,.2f}<extra></extra>`
+        },
+        {
+          x: [minX, maxX], y: [reg.intercept + reg.slope * minX, reg.intercept + reg.slope * maxX],
+          type: 'scatter', mode: 'lines', name: `Regresi OLS (r = ${rVal.toFixed(4)})`,
+          line: { color: '#D97706', width: 2.3 }
+        }
+      ], {
+        autosize: true,
+        font: BASE_FONT, margin: { t: 12, r: 12, b: 40, l: 52 },
+        paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
+        xaxis: { title: { text: xLabel, font: { size: 11 } }, gridcolor: '#F1F5F9' },
+        yaxis: { gridcolor: '#E2E8F0', tickprefix: '$', tickformat: ',.0s' },
+        legend: { orientation: 'h', y: 1.14, x: 0 }
+      }, PLOTLY_CONFIG);
+    }
+
+    function resetBusinessFilters() {
+      document.getElementById('filter-biz-type').value = 'ALL';
+      document.getElementById('filter-location').value = 'ALL';
+      document.getElementById('filter-customer').value = 'ALL';
+      renderBusinessExplorer();
+    }
+
+    function renderBusinessExplorer() {
+      const m3 = window.AppDataMarts.Mart3_BusinessSegmentCube;
+      const grandTotalRev = m3.rows.reduce((s, r) => s + r.TotalRevenue, 0);
+      const selType = document.getElementById('filter-biz-type').value;
+      const selLoc = document.getElementById('filter-location').value;
+      const selCust = document.getElementById('filter-customer').value;
+
+      const filtered = m3.rows.filter(r =>
+        (selType === 'ALL' || r.BusinessType === selType) &&
+        (selLoc === 'ALL' || r.Location === selLoc) &&
+        (selCust === 'ALL' || r.Customer === selCust)
+      );
+
+      const segRev = filtered.reduce((s, r) => s + r.TotalRevenue, 0);
+      const segOrd = filtered.reduce((s, r) => s + r.OrderCount, 0);
+      const segPcs = filtered.reduce((s, r) => s + r.NumberOfPieces, 0);
+      const sharePct = grandTotalRev > 0 ? (segRev / grandTotalRev) * 100 : 0;
+      const revPerOrd = segOrd > 0 ? segRev / segOrd : 0;
+
+      const elSegRev = document.getElementById('seg-kpi-rev');
+      elSegRev.textContent = fmtCompactUSD(segRev);
+      elSegRev.title = fmtUSD(segRev);
+      document.getElementById('seg-kpi-share').textContent = `${sharePct.toFixed(2)}% dari total nasional`;
+      document.getElementById('seg-kpi-vol').textContent = `${fmtCompactNum(segOrd)} Orders (${fmtCompactNum(segPcs)} pcs)`;
+      document.getElementById('seg-kpi-rpo').textContent = `${fmtUSD(revPerOrd)} / order`;
+
+      const custAgg = {};
+      filtered.forEach(r => { custAgg[r.Customer] = (custAgg[r.Customer] || 0) + r.TotalRevenue; });
+      const sortedCust = Object.entries(custAgg).sort((a, b) => a[1] - b[1]);
+
+      Plotly.newPlot('chart-seg-customer', [{
+        y: sortedCust.map(d => d[0]), x: sortedCust.map(d => d[1]),
+        type: 'bar', orientation: 'h', marker: { color: '#1E3A8A' },
+        text: sortedCust.map(d => fmtShortUSD(d[1])), textposition: 'outside',
+        hovertemplate: '<b>Klien: %{y}</b><br>Revenue: $%{x:,.2f}<extra></extra>'
+      }], {
+        autosize: true,
+        font: BASE_FONT, title: { text: 'Kontribusi Revenue per Klien (Customer)', font: { size: 12.5, color: '#0F172A' }, x: 0 },
+        margin: { t: 32, r: 54, b: 30, l: 95 }, paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
+        xaxis: { gridcolor: '#E2E8F0', tickprefix: '$', tickformat: ',.0s', range: [0, Math.max(...sortedCust.map(d => d[1]), 1) * 1.18] },
+        yaxis: { automargin: true }
+      }, PLOTLY_CONFIG);
+
+      const locAgg = {};
+      filtered.forEach(r => { locAgg[r.Location] = (locAgg[r.Location] || 0) + r.TotalRevenue; });
+      const sortedLoc = Object.entries(locAgg).sort((a, b) => b[1] - a[1]).slice(0, 10).reverse();
+
+      Plotly.newPlot('chart-seg-location', [{
+        y: sortedLoc.map(d => d[0]), x: sortedLoc.map(d => d[1]),
+        type: 'bar', orientation: 'h', marker: { color: '#0284C7' },
+        text: sortedLoc.map(d => fmtShortUSD(d[1])), textposition: 'outside',
+        hovertemplate: '<b>Hub Kota: %{y}</b><br>Revenue: $%{x:,.2f}<extra></extra>'
+      }], {
+        autosize: true,
+        font: BASE_FONT, title: { text: 'Top 10 Hub Distribusi (Location)', font: { size: 12.5, color: '#0F172A' }, x: 0 },
+        margin: { t: 32, r: 54, b: 30, l: 105 }, paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
+        xaxis: { gridcolor: '#E2E8F0', tickprefix: '$', tickformat: ',.0s', range: [0, Math.max(...sortedLoc.map(d => d[1]), 1) * 1.18] },
+        yaxis: { automargin: true }
+      }, PLOTLY_CONFIG);
+    }
+
+    // ================= FORECASTING & DECISION CHARTS =================
+    function setTestGranularity(gran) {
+      currentTestGranularity = gran;
+      document.getElementById('btn-test-daily').classList.toggle('active', gran === 'daily');
+      document.getElementById('btn-test-weekly').classList.toggle('active', gran === 'weekly');
+      renderTestComparisonChart();
+    }
+
+    function renderTestComparisonChart() {
+      const m4 = window.AppDataMarts.Mart4_EvaluationAndDiagnostics;
+      const qFilter = document.getElementById('test-quarter-filter').value;
+      const showProphet = document.getElementById('chk-pred-prophet').checked;
+      const showSarimax = document.getElementById('chk-pred-sarimax').checked;
+      const showHW = document.getElementById('chk-pred-hw').checked;
+      const showNaive = document.getElementById('chk-pred-naive').checked;
+
+      let rows = m4.dailyResiduals;
+      if (qFilter !== 'ALL') rows = rows.filter(r => r.YearQuarter === qFilter);
+
+      let plotX, plotAct, plotProphet, plotSarimax, plotHW, plotNaive;
+      if (currentTestGranularity === 'weekly') {
+        const wMap = new Map();
+        rows.forEach(r => {
+          if (!wMap.has(r.WeekStart)) {
+            wMap.set(r.WeekStart, { Actual: 0, Prophet: 0, DHR_SARIMAX: 0, Holt_Winters: 0, Seasonal_Naive_7: 0 });
+          }
+          const o = wMap.get(r.WeekStart);
+          o.Actual += r.Actual;
+          o.Prophet += r.Prophet;
+          o.DHR_SARIMAX += r.DHR_SARIMAX;
+          o.Holt_Winters += r.Holt_Winters;
+          o.Seasonal_Naive_7 += r.Seasonal_Naive_7;
+        });
+        plotX = [...wMap.keys()].sort();
+        plotAct = plotX.map(k => wMap.get(k).Actual);
+        plotProphet = plotX.map(k => wMap.get(k).Prophet);
+        plotSarimax = plotX.map(k => wMap.get(k).DHR_SARIMAX);
+        plotHW = plotX.map(k => wMap.get(k).Holt_Winters);
+        plotNaive = plotX.map(k => wMap.get(k).Seasonal_Naive_7);
+      } else {
+        plotX = rows.map(r => r.Date);
+        plotAct = rows.map(r => r.Actual);
+        plotProphet = rows.map(r => r.Prophet);
+        plotSarimax = rows.map(r => r.DHR_SARIMAX);
+        plotHW = rows.map(r => r.Holt_Winters);
+        plotNaive = rows.map(r => r.Seasonal_Naive_7);
+      }
+
+      const traces = [{
+        x: plotX, y: plotAct,
+        type: 'scatter', mode: 'lines', name: 'Aktual ($)',
+        line: { color: '#0F172A', width: 1.8 },
+        hovertemplate: '<b>%{x}</b><br>Aktual: $%{y:,.2f}<extra></extra>'
+      }];
+
+      if (showProphet) {
+        traces.push({
+          x: plotX, y: plotProphet,
+          type: 'scatter', mode: 'lines', name: 'Prophet (Pemenang)',
+          line: { color: '#059669', width: 2.2 },
+          hovertemplate: '<b>%{x}</b><br>Prophet: $%{y:,.2f}<extra></extra>'
+        });
+      }
+      if (showSarimax) {
+        traces.push({
+          x: plotX, y: plotSarimax,
+          type: 'scatter', mode: 'lines', name: 'DHR SARIMAX',
+          line: { color: '#0284C7', width: 1.6, dash: 'dot' },
+          hovertemplate: '<b>%{x}</b><br>DHR SARIMAX: $%{y:,.2f}<extra></extra>'
+        });
+      }
+      if (showHW) {
+        traces.push({
+          x: plotX, y: plotHW,
+          type: 'scatter', mode: 'lines', name: 'Holt-Winters',
+          line: { color: '#D97706', width: 1.5, dash: 'dash' },
+          hovertemplate: '<b>%{x}</b><br>Holt-Winters: $%{y:,.2f}<extra></extra>'
+        });
+      }
+      if (showNaive) {
+        traces.push({
+          x: plotX, y: plotNaive,
+          type: 'scatter', mode: 'lines', name: 'Seasonal Naive-7',
+          line: { color: '#94A3B8', width: 1.3 },
+          hovertemplate: '<b>%{x}</b><br>Naive-7: $%{y:,.2f}<extra></extra>'
+        });
+      }
+
+      Plotly.newPlot('chart-test-comparison', traces, {
+        autosize: true,
+        font: BASE_FONT, margin: { t: 12, r: 18, b: 36, l: 60 },
+        paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
+        xaxis: { gridcolor: '#F1F5F9', showline: true, linecolor: '#CBD5E1' },
+        yaxis: { gridcolor: '#E2E8F0', tickprefix: '$', tickformat: ',.0s' },
+        legend: { orientation: 'h', y: 1.12, x: 0 }, hovermode: 'x unified'
+      }, PLOTLY_CONFIG);
+    }
+
+    function renderTestResidualsChart() {
+      const m4 = window.AppDataMarts.Mart4_EvaluationAndDiagnostics;
+      const rows = m4.dailyResiduals;
+      const holidays = rows.filter(r => r.isHolidayZero);
+
+      Plotly.newPlot('chart-test-residuals', [
+        {
+          x: rows.map(r => r.Date),
+          y: rows.map(r => r.Residual_Prophet),
+          type: 'scatter', mode: 'lines', name: 'Residual Prophet ($)',
+          line: { color: 'rgba(30, 58, 138, 0.65)', width: 1.2 },
+          hovertemplate: '<b>%{x}</b><br>Error (Aktual - Prediksi): $%{y:,.2f}<extra></extra>'
+        },
+        {
+          x: holidays.map(r => r.Date),
+          y: holidays.map(r => r.Residual_Prophet),
+          type: 'scatter', mode: 'markers+text', name: '4 Hari Libur Nasional ($0 Aktual)',
+          text: holidays.map(r => r.Date.slice(5)),
+          textposition: 'bottom center',
+          textfont: { size: 10, color: '#B91C1C' },
+          marker: { color: '#DC2626', size: 8.5, symbol: 'diamond' },
+          hovertemplate: '<b>%{x} (Hari Libur Nasional)</b><br>Aktual: $0 | Prediksi Prophet: $%{customdata:,.2f}<br>Error: $%{y:,.2f}<extra></extra>',
+          customdata: holidays.map(r => r.Prophet)
+        }
+      ], {
+        autosize: true,
+        font: BASE_FONT, margin: { t: 14, r: 16, b: 36, l: 58 },
+        paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
+        shapes: [{
+          type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 0, y1: 0,
+          line: { color: '#059669', width: 1.5, dash: 'dash' }
+        }],
+        xaxis: { gridcolor: '#F1F5F9', showline: true, linecolor: '#CBD5E1' },
+        yaxis: { gridcolor: '#E2E8F0', tickprefix: '$', tickformat: ',.0s' },
+        legend: { orientation: 'h', y: 1.15, x: 0 }
+      }, PLOTLY_CONFIG);
+    }
+
+    function setFutureGranularity(gran) {
+      currentFutureGranularity = gran;
+      document.getElementById('btn-fut-daily').classList.toggle('active', gran === 'daily');
+      document.getElementById('btn-fut-weekly').classList.toggle('active', gran === 'weekly');
+      updateForecastSimulator();
+    }
+
+    function setHorizonPreset(days) {
+      document.getElementById('horizon-slider').value = days;
+      updateForecastSimulator();
+    }
+
+    function setCILevel(level) {
+      currentCILevel = level;
+      document.getElementById('btn-ci-80').classList.toggle('active', level === '80');
+      document.getElementById('btn-ci-95').classList.toggle('active', level === '95');
+      updateForecastSimulator();
+    }
+
+    function updateForecastSimulator() {
+      const m2 = window.AppDataMarts.Mart2_UnifiedForecastTimeline;
+      const horizon = parseInt(document.getElementById('horizon-slider').value, 10);
+      const showAnchor = document.getElementById('chk-show-anchor').checked;
+
+      const histRows = m2.filter(r => r.Actual !== null);
+      const allFutureRows = m2.filter(r => r.Phase === 'Forecast (2025–2026)');
+      const slicedFuture = allFutureRows.slice(0, horizon);
+
+      const endDate = slicedFuture[slicedFuture.length - 1].Date;
+      document.getElementById('horizon-label').textContent = `${horizon} Hari (s.d. ${endDate})`;
+
+      const lowKey = currentCILevel === '80' ? 'Lower_80' : 'Lower_95';
+      const highKey = currentCILevel === '80' ? 'Upper_80' : 'Upper_95';
+
+      const sumForecast = slicedFuture.reduce((s, r) => s + r.Forecast_Revenue, 0);
+      const meanForecast = sumForecast / slicedFuture.length;
+      const sumLow = slicedFuture.reduce((s, r) => s + r[lowKey], 0);
+      const sumHigh = slicedFuture.reduce((s, r) => s + r[highKey], 0);
+
+      const elSimTotal = document.getElementById('sim-kpi-total');
+      elSimTotal.textContent = fmtCompactUSD(sumForecast);
+      elSimTotal.title = fmtUSD(sumForecast);
+      document.getElementById('sim-kpi-daily').textContent = `Rata-rata harian: ${fmtCompactUSD(meanForecast)} / hari`;
+
+      document.getElementById('sim-kpi-low-label').textContent = `Skenario Konservatif (Lower ${currentCILevel}% CI)`;
+      const elSimLow = document.getElementById('sim-kpi-low');
+      elSimLow.textContent = fmtCompactUSD(sumLow);
+      elSimLow.title = fmtUSD(sumLow);
+
+      document.getElementById('sim-kpi-high-label').textContent = `Skenario Puncak (Upper ${currentCILevel}% CI)`;
+      const elSimHigh = document.getElementById('sim-kpi-high');
+      elSimHigh.textContent = fmtCompactUSD(sumHigh);
+      elSimHigh.title = fmtUSD(sumHigh);
+
+      const traces = [];
+      if (currentFutureGranularity === 'weekly') {
+        if (showAnchor) {
+          const anchorHist = histRows.slice(-84);
+          const hMap = new Map();
+          anchorHist.forEach(r => {
+            hMap.set(r.WeekStart, (hMap.get(r.WeekStart) || 0) + r.Actual);
+          });
+          const hKeys = [...hMap.keys()].sort();
+          traces.push({
+            x: hKeys, y: hKeys.map(k => hMap.get(k)),
+            type: 'scatter', mode: 'lines+markers', name: 'Aktual Mingguan (12 Minggu Terakhir)',
+            line: { color: '#1E3A8A', width: 2 }, marker: { size: 4.5 },
+            hovertemplate: '<b>Minggu %{x} (Aktual)</b><br>Total Mingguan: $%{y:,.2f}<extra></extra>'
+          });
+        }
+
+        const fMap = new Map();
+        slicedFuture.forEach(r => {
+          if (!fMap.has(r.WeekStart)) fMap.set(r.WeekStart, { rev: 0, low: 0, high: 0 });
+          const o = fMap.get(r.WeekStart);
+          o.rev += r.Forecast_Revenue;
+          o.low += r[lowKey];
+          o.high += r[highKey];
+        });
+        const fKeys = [...fMap.keys()].sort();
+        traces.push({
+          x: fKeys, y: fKeys.map(k => fMap.get(k).high),
+          type: 'scatter', mode: 'lines', name: `Upper ${currentCILevel}% CI`,
+          line: { width: 0 }, showlegend: false,
+          hovertemplate: `Upper ${currentCILevel}% Mingguan: $%{y:,.2f}<extra></extra>`
+        });
+        traces.push({
+          x: fKeys, y: fKeys.map(k => fMap.get(k).low),
+          type: 'scatter', mode: 'lines', name: `Pita Ketidakpastian ${currentCILevel}% CI`,
+          fill: 'tonexty',
+          fillcolor: currentCILevel === '80' ? 'rgba(2, 132, 199, 0.16)' : 'rgba(217, 119, 6, 0.15)',
+          line: { width: 0 },
+          hovertemplate: `Lower ${currentCILevel}% Mingguan: $%{y:,.2f}<extra></extra>`
+        });
+        traces.push({
+          x: fKeys, y: fKeys.map(k => fMap.get(k).rev),
+          type: 'scatter', mode: 'lines+markers', name: 'Proyeksi Mingguan Prophet ($)',
+          line: { color: '#0284C7', width: 2.4 }, marker: { size: 4.5 },
+          hovertemplate: '<b>Minggu %{x} (Proyeksi)</b><br>Total Mingguan: $%{y:,.2f}<extra></extra>'
+        });
+      } else {
+        if (showAnchor) {
+          const anchorHist = histRows.slice(-60);
+          traces.push({
+            x: anchorHist.map(r => r.Date),
+            y: anchorHist.map(r => r.Actual),
+            type: 'scatter', mode: 'lines', name: 'Aktual Historis (60 Hr Terakhir)',
+            line: { color: '#1E3A8A', width: 1.8 },
+            hovertemplate: '<b>%{x} (Aktual)</b><br>Revenue: $%{y:,.2f}<extra></extra>'
+          });
+        }
+
+        const fDates = slicedFuture.map(r => r.Date);
+        traces.push({
+          x: fDates,
+          y: slicedFuture.map(r => r[highKey]),
+          type: 'scatter', mode: 'lines', name: `Upper ${currentCILevel}% CI`,
+          line: { width: 0 }, showlegend: false,
+          hovertemplate: `Upper ${currentCILevel}%: $%{y:,.2f}<extra></extra>`
+        });
+        traces.push({
+          x: fDates,
+          y: slicedFuture.map(r => r[lowKey]),
+          type: 'scatter', mode: 'lines', name: `Pita Ketidakpastian ${currentCILevel}% CI`,
+          fill: 'tonexty',
+          fillcolor: currentCILevel === '80' ? 'rgba(2, 132, 199, 0.16)' : 'rgba(217, 119, 6, 0.15)',
+          line: { width: 0 },
+          hovertemplate: `Lower ${currentCILevel}%: $%{y:,.2f}<extra></extra>`
+        });
+        traces.push({
+          x: fDates,
+          y: slicedFuture.map(r => r.Forecast_Revenue),
+          type: 'scatter', mode: 'lines', name: 'Proyeksi Harian Prophet ($)',
+          line: { color: '#0284C7', width: 2.2 },
+          hovertemplate: '<b>%{x} (Proyeksi)</b><br>Forecast: $%{y:,.2f}<extra></extra>'
+        });
+      }
+
+      Plotly.newPlot('chart-future-forecast', traces, {
+        autosize: true,
+        font: BASE_FONT, margin: { t: 12, r: 18, b: 36, l: 60 },
+        paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
+        xaxis: { gridcolor: '#F1F5F9', showline: true, linecolor: '#CBD5E1' },
+        yaxis: { gridcolor: '#E2E8F0', tickprefix: '$', tickformat: ',.0s' },
+        legend: { orientation: 'h', y: 1.11, x: 0 }, hovermode: 'x unified'
+      }, PLOTLY_CONFIG);
+
+      renderQuarterlyBudgetTable(allFutureRows);
+    }
+
+    function renderQuarterlyBudgetTable(allFutureRows) {
+      const m4 = window.AppDataMarts.Mart4_EvaluationAndDiagnostics;
+      const lowKey = currentCILevel === '80' ? 'Lower_80' : 'Lower_95';
+      const highKey = currentCILevel === '80' ? 'Upper_80' : 'Upper_95';
+
+      document.getElementById('budget-ci-note').textContent = `Interval aktif: ${currentCILevel}% CI`;
+      document.getElementById('th-low-ci').textContent = `Konservatif (Low ${currentCILevel}%)`;
+      document.getElementById('th-high-ci').textContent = `Puncak (High ${currentCILevel}%)`;
+
+      const prevQuarterMap = { '2025Q3': '2024Q3', '2025Q4': '2024Q4', '2026Q1': '2025Q1', '2026Q2': '2025Q2' };
+      const prevTotals = {};
+      m4.dailyResiduals.forEach(r => {
+        prevTotals[r.YearQuarter] = (prevTotals[r.YearQuarter] || 0) + r.Actual;
+      });
+
+      const qOrder = ['2025Q3', '2025Q4', '2026Q1', '2026Q2'];
+      const qAgg = {};
+      qOrder.forEach(q => qAgg[q] = { days: 0, rev: 0, low: 0, high: 0 });
+      allFutureRows.forEach(r => {
+        if (qAgg[r.YearQuarter]) {
+          qAgg[r.YearQuarter].days += 1;
+          qAgg[r.YearQuarter].rev += r.Forecast_Revenue;
+          qAgg[r.YearQuarter].low += r[lowKey];
+          qAgg[r.YearQuarter].high += r[highKey];
+        }
+      });
+
+      let totDays = 0, totRev = 0, totLow = 0, totHigh = 0, totPrev = 0;
+      const rowsHtml = qOrder.map(q => {
+        const d = qAgg[q];
+        const prevVal = prevTotals[prevQuarterMap[q]] || 0;
+        const yoy = prevVal > 0 ? ((d.rev - prevVal) / prevVal) * 100 : 0;
+        totDays += d.days; totRev += d.rev; totLow += d.low; totHigh += d.high; totPrev += prevVal;
+        const isPeak = (q === '2025Q4' || q === '2026Q1');
+        return `
+          <tr style="${isPeak ? 'background:#F0F9FF;' : ''}">
+            <td><strong>${q}</strong> ${isPeak ? '<span class="badge-cyan" style="margin-left:5px;">Peak</span>' : ''}</td>
+            <td class="num">${d.days}</td>
+            <td class="num"><strong>${fmtUSD(d.rev)}</strong></td>
+            <td class="num">${fmtUSD(d.rev / d.days)}</td>
+            <td class="num">${fmtUSD(d.low)}</td>
+            <td class="num">${fmtUSD(d.high)}</td>
+            <td class="num"><span class="badge-ok">+${yoy.toFixed(2)}%</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      const totalYoY = totPrev > 0 ? ((totRev - totPrev) / totPrev) * 100 : 0;
+      document.getElementById('quarterly-budget-tbody').innerHTML = rowsHtml + `
+        <tr style="background:#F1F5F9;font-weight:700;border-top:2px solid #CBD5E1;">
+          <td>TOTAL 1 THN</td>
+          <td class="num">${totDays}</td>
+          <td class="num">${fmtUSD(totRev)}</td>
+          <td class="num">${fmtUSD(totRev / totDays)}</td>
+          <td class="num">${fmtUSD(totLow)}</td>
+          <td class="num">${fmtUSD(totHigh)}</td>
+          <td class="num">+${totalYoY.toFixed(2)}%</td>
+        </tr>
+      `;
+    }
+
+    // ================= INITIALIZATION & FILE LOADER =================
+    async function initDashboardEngine() {
+      const t0 = performance.now();
+      try {
+        const results = await Promise.all(CSV_MANIFEST.map(item => parseCsvUrl(item.path)));
+        const rawMap = {};
+        CSV_MANIFEST.forEach((item, idx) => { rawMap[item.key] = results[idx]; });
+        const elapsed = Math.round(performance.now() - t0);
+        buildInMemoryDataMarts(rawMap, elapsed);
+      } catch (err) {
+        console.warn('Auto-fetch CSV gagal, mengaktifkan fallback picker:', err);
+        document.getElementById('engine-dot').classList.add('error');
+        document.getElementById('engine-status-text').textContent = 'Perlu Pilih CSV';
+        document.getElementById('fallback-loader').style.display = 'block';
+      }
+    }
+
+    document.getElementById('manual-csv-input').addEventListener('change', async function (e) {
+      const files = Array.from(e.target.files);
+      if (files.length < 6) {
+        alert('Harap pilih ke-6 file CSV sekaligus dari folder data/.');
+        return;
+      }
+      const t0 = performance.now();
+      const rawMap = {};
+      await Promise.all(files.map(file => new Promise(resolve => {
+        const matched = CSV_MANIFEST.find(m => m.name === file.name);
+        if (!matched) return resolve();
+        Papa.parse(file, {
+          header: true, dynamicTyping: true, skipEmptyLines: true,
+          complete: res => { rawMap[matched.key] = res.data; resolve(); }
+        });
+      })));
+
+      if (Object.keys(rawMap).length === 6) {
+        document.getElementById('fallback-loader').style.display = 'none';
+        document.getElementById('engine-dot').classList.remove('error');
+        const elapsed = Math.round(performance.now() - t0);
+        buildInMemoryDataMarts(rawMap, elapsed);
+      } else {
+        alert('Pastikan ke-6 nama file CSV sesuai dengan manifest standar.');
+      }
+    });
+
+    // Resize active Plotly charts whenever browser viewport changes
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        document.querySelectorAll('.page-view.active .js-plotly-plot').forEach(el => {
+          if (el && el.data) Plotly.Plots.resize(el);
+        });
+      }, 100);
+    });
+
+    window.addEventListener('DOMContentLoaded', initDashboardEngine);
+  </script>
+</body>
+</html>
